@@ -10,7 +10,6 @@
 <meta property="og:site_name" content="DERBY PANIC!">
 <meta property="og:title" content="DERBY PANIC!｜みんなで賭ける3D競馬パーティーゲーム">
 <meta property="og:description" content="同じ部屋名を入れるだけで集合。馬券を買って、レースを応援して、最後の順位を競おう。スマホでもPCでも遊べます。">
-<meta property="og:url" content="https://mo10c.github.io/Keiba/">
 <meta property="og:image" content="https://mo10c.github.io/Keiba/ogp.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -742,7 +741,7 @@ body.hasChat .wrap{padding-bottom:78px}body.hasChat header .wrap,body.hasChat .s
 @media(min-width:761px){body.chatOpen .tv .screen{height:clamp(300px,min(56vw,100svh - 338px),885px)}}
 @media(max-width:760px){#chat{right:10px;bottom:10px}#chatPill{min-height:42px;padding:4px 15px;font-size:14px}#chat.racing.open #chatBox{grid-template-columns:1fr;gap:6px}#chat.racing .cHead{order:0;justify-content:flex-end}#chat.racing .cHead button{min-height:28px}body.hasChat .racewrap{padding-bottom:190px}}
 .rRow7{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;align-items:center;gap:9px;margin-top:8px;font-size:14px}.rRow7 i{height:13px;background:#e6eef8;border-radius:7px;overflow:hidden}.rRow7 em{display:block;height:100%;background:#8399b6;border-radius:7px}.rRow7 strong{text-align:right;font-variant-numeric:tabular-nums}.rRow7.good em{background:#0d9a70}.rRow7.bad em{background:#d4455a}#g7rumor h4{margin:14px 0 0;font-size:14px;color:#1156ae}
-.levels7.purse7{grid-template-columns:1fr 1fr;max-width:260px}.ownerWin{background:#fff1b8;border:1px solid #eac34a;border-radius:10px;padding:8px 12px;margin-top:8px;color:#5e4300}.party{max-width:1080px}.pStage{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#2d6fd0,#0c2a5c 58%,#061533);border-radius:20px;padding:22px 14px 24px;margin-bottom:16px}
+.levels7.purse7{grid-template-columns:1fr 1fr;max-width:260px}.invite7{display:flex;gap:8px;flex-wrap:wrap}.invite7 button{font-size:14px;padding:6px 14px}.inviteNote{background:#ffe23a;color:#0b2041;border-radius:11px;padding:9px 13px;font-size:13px;line-height:1.5;font-weight:700}.inviteNote b{display:block;font-size:15px;overflow-wrap:anywhere}.ownerWin{background:#fff1b8;border:1px solid #eac34a;border-radius:10px;padding:8px 12px;margin-top:8px;color:#5e4300}.party{max-width:1080px}.pStage{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#2d6fd0,#0c2a5c 58%,#061533);border-radius:20px;padding:22px 14px 24px;margin-bottom:16px}
 .pStage h2{font-size:clamp(28px,4.4vw,46px);color:#ffe24a}.pRule{color:#cfe1ff;font-size:14px;margin-top:4px}
 .pPod{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:clamp(6px,1.4vw,16px);max-width:760px;margin:14px auto 0}
 .pStep{display:grid;justify-items:center;animation:pUp .7s cubic-bezier(.2,1.5,.5,1) both}.pStep img{width:min(100%,170px)}.pStep.s1 img{width:min(100%,220px)}
@@ -1921,6 +1920,11 @@ const people=()=>V.players.map(p=>`<span class="${p.on?'':'off'} ${p.ready?'rdy'
 const bookIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>';
 function head(){const m=V.me;return`<header><div class="wrap"><h1>DERBY PANIC!</h1>${V.no?`<b>第${V.no}レース / 全${V.set.races}</b>`:''}<span class="coin">${yen(m.coins)}枚</span>${V.phase==='lobby'?'<button class="lobbyGuide" id="lobbyGuide" data-a="guide7">'+bookIcon+'遊び方</button>':''}${isHost&&!solo?'<button class="roomTools" data-a="management">部屋管理</button>':''}<button data-a="mute" id="mute">音 ${mute?'オフ':'オン'}</button></div>${walletMobile()}</header>`}
 const url=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
+/* 部屋名入りの招待URL。部屋名は # のうしろに入れるので、サーバーには送られない */
+const roomUrl=()=>url()&&ui.join?url()+'#room='+encodeURIComponent(ui.join):url();
+function invited(){try{const m=/^#room=(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]).trim().slice(0,40):''}catch(e){return''}}
+let invite=invited();if(invite)ui.join=invite;
+addEventListener('hashchange',()=>{const room=invited();if(!room)return;invite=room;if(!V&&!ui.busy){ui.join=room;ui.msg='';render()}else toast('別の部屋への招待です。今の部屋を出てから開いてください')});
 function render(){
   chatPhase();
   portraits();
@@ -1944,6 +1948,7 @@ function vTop(){
  <button data-a="mute" aria-label="音の切り替え" title="音を切り替える">${icon(mute?'muted':'sound')}</button><button class="horseman" data-a="roster">出走馬管理</button><button data-a="settings">${icon('settings',18)}初期設定</button></div></nav>
  <div class="menus"><div class="logo"><div class="stars"><i></i>★ <strong>★</strong> ★<i></i></div><h1 aria-label="DERBY PANIC!"><span>DERBY</span> <span>PANIC!</span></h1><div class="ribbon">ダービーパニック！</div></div>
  <div class="actions">
+ ${invite&&ui.join===invite?`<div class="inviteNote"><b>「${esc(invite)}」に招待されています</b>名前を入れて「部屋に入る」を押してください</div>`:''}
  <div class="profile">
  <label><span>プレイヤー名 <b>必須</b></span><input required id="name" maxlength="12" placeholder="あなたの名前" autocomplete="off" value="${esc(ui.name)}" ${dis}></label>
  <label><span>馬名 <small>任意</small></span><input id="horseName" maxlength="12" placeholder="ランダム" autocomplete="off" value="${esc(ui.horse)}" ${dis}></label>
@@ -1965,7 +1970,7 @@ function vTop(){
 function vLobby(){const n=V.players.length;return`<main class="wrap lobbyPage"><div class="lobbyBar">${isHost?`<button class="go" data-a="start" id="st">レース開始</button><button data-a="roster" id="ro">出走馬管理</button><button data-a="cpu" id="ac" ${V.players.filter(p=>p.cpu).length>=8?'disabled':''}>CPUを足す</button><button data-a="nocpu" id="nc" ${V.players.some(p=>p.cpu)?'':'disabled'}>CPUを減らす</button>`:'<b>ホストが開始するまでお待ちください</b>'}</div><div class="two" style="margin-top:0"><section class="panel">
  <div class="lobbyHead"><div><small>${solo?'SOLO':'MULTIPLAYER'}</small><h2>${solo?'ひとりで遊ぶ':'対戦ロビー'}</h2></div><b>${n}人</b></div>
  <div class="roomFacts"><span>${ruleName()}で勝負</span><span>${raceMode(V.set).name}</span><span>投票 ${votingText(V.set.time)}</span><span>全${V.set.races}レース</span><span>${fieldSize(V.set)}</span><span>${routeList[V.set.route]?routeName(routeList[V.set.route]):"コースおまかせ"} ／ ${goingNames[V.set.wet]||"馬場状態おまかせ"}</span><span>${yen(V.set.coins)}枚</span></div>
- ${!solo?`<p class="lobbyNote">参加者は開始画面で同じ部屋名を入力してください。${url()?'招待URLに部屋名は含まれません。':''}</p>${url()?'<button data-a="copy" id="cp">招待URLをコピー</button>':''}`:''}
+ ${!solo?`<p class="lobbyNote">参加者は開始画面で同じ部屋名を入力してください。${url()?'部屋名入りのURLを送ると、入力の手間が省けます。':''}</p>${url()?'<div class="invite7"><button class="go" data-a="copy:room" id="cp">部屋名入りURLをコピー</button><button data-a="copy:page" id="cp2">URLだけコピー</button></div><p class="lobbyNote">部屋名入りURLを知っている人は、誰でも参加できます。</p>':''}`:''}
  <div class="lobbyList">${memberRows(false)}</div>
  <p class="lobbyNote">馬名と騎手名はペアで出走します。参加者が出走頭数より多いレースでは、出る馬をランダムで選びます。</p>
  ${isHost&&!solo?'<p class="lobbyNote">このタブでゲームを進行中です。離れる前に「部屋管理」でホスト権を譲渡してください。</p>':''}</section>
@@ -3589,7 +3594,7 @@ const A={
    if(narrate&&Date.now()>=raceT0&&$('#callText').textContent)readCall($('#callText').textContent,false)
   },
   ...roomActions,
-  async copy(){try{await navigator.clipboard.writeText(url());toast('コピーしました')}catch(e){prompt('招待URL（部屋名は別途お知らせください）',url())}},
+  async copy(kind){const link=kind==='room'?roomUrl():url();try{await navigator.clipboard.writeText(link);toast(kind==='room'?'部屋名入りURLをコピーしました':'URLをコピーしました。部屋名は別に伝えてください')}catch(e){prompt(kind==='room'?'部屋名入りURL':'URL（部屋名は別に伝えてください）',link)}},
   start(){prepareField()},cpu(){addCpu()},nocpu(){const i=S.players.findLastIndex(p=>p.cpu);if(i>=0)S.players.splice(i,1);push()},
   close(){if(S.phase==='bet')startRace()},next(){if(S.phase==='result')next()},again(){again()},
   pick(i){i=+i;if(V.me.ready||ui.ty==='win5')return;const n=V.runs.length,w=ui.ty==='waku',k=BT[ui.ty].k,C=ui.cols;if(w)i=frameOf(i,n);
