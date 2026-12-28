@@ -1269,8 +1269,8 @@ const showTime=t=>{const c=Math.round(t*100);return Math.floor(c/6000)+':'+Strin
 const STYLE=['逃げ','先行','差し','追込'];
 
 const COND=['絶不調','不調','普通','好調','絶好調'];
-/* 途中で起きること [表示, 速さの倍率, 秒数] */
-const EV={trip:['つまずいた！',.2,.8],nap:['居眠り…',.05,1.1],look:['よそ見中',.65,1.6],fire:['覚醒！',1.45,1.7],wind:['追い風！',1.25,1.8],
+/* 途中で起きること [表示, 一番効いた瞬間の速さの倍率, 秒数]。なめらかに変わり、止まることはない */
+const EV={trip:['つまずいた！',.6,3.2],nap:['居眠り…',.5,4.2],look:['よそ見中',.65,3.2],fire:['覚醒！',1.45,3.4],wind:['追い風！',1.25,3.6],
   warp:['最後尾へワープ！',.8,.5]};
 /* カード  c=値段（枚。最初のコインに関係なく固定） aim=相手を選ぶか */
 const CARD={warp:{n:'ワープ穴',c:10000,aim:1,d:'選んだ1体が途中で最後尾へ飛ばされる'},gold:{n:'ゴールデン馬券',c:5000,aim:0,d:'そのレースで当たった自分の馬券の払戻が2倍になる（WIN5は除く）'}};
@@ -1391,7 +1391,7 @@ function sim(runs,cond,course,len,r,full,sab=[],chaos=1){
    let v=base*(1+(effort-1)*tempoSpread);
    for(const e of ev[i]){
     if(e.t<0&&q>=e.at&&!fin[i]){e.t=t;if(full)evs.push({i,t:+t.toFixed(1),k:e.k,by:e.by});if(e.k==='warp')p[i]=Math.min(...p)}
-    if(e.t>=0&&t<e.t+EV[e.k][2])v*=EV[e.k][1];
+    if(e.t>=0&&t<e.t+EV[e.k][2])v*=1+(EV[e.k][1]-1)*Math.sin(Math.PI*(t-e.t)/EV[e.k][2])**2;
    }
    if(t<1.8)v*=.28+t*.4;
    if(fin[i])v=base*Math.max(0,.94-(t-fin[i])*.18);
@@ -2377,7 +2377,7 @@ function drawRace(cv){
     if(x<-34){tag(c,'◀'+(i+1),24,y-gap*.35,lane(i)[0],lane(i)[1],12);continue}
     const e=R.evs.findLast(e=>e.i===i&&t>=e.t&&t<e.t+Math.max(1.2,EV[e.k][2]));
     c.save();c.translate(x-22*sc,y);c.scale(sc,sc);if(e&&(e.k==='fire'||e.k==='wind')){c.fillStyle=e.k==='fire'?'#ff8a1f99':'#ffffff99';for(let k=0;k<4;k++)c.fillRect(-60-k*20-(t*200+k*37)%30,-20-k*14,34,5)}
-    if(e&&(e.k==='trip'||e.k==='banana'))c.rotate(e.k==='trip'?.5:1.1);if(e&&e.k==='back')c.scale(-1,1);if(calm)draw(c,V.runs[i].look,.3,false);else draw(c,V.runs[i].look,t+i*.37,run&&!(e&&['nap','sleep','wall'].includes(e.k)));c.restore();
+    if(e&&(e.k==='trip'||e.k==='banana'))c.rotate(e.k==='trip'?.5:1.1);if(e&&e.k==='back')c.scale(-1,1);if(calm)draw(c,V.runs[i].look,.3,false);else draw(c,V.runs[i].look,t+i*.37,run);c.restore();
     tag(c,(i+1)+' '+V.runs[i].name,Math.max(79,x-60*sc-74),y-gap*.3,lane(i)[0],lane(i)[1],Math.min(12,Math.max(8,gap*.58)));
     if(e)tag(c,EV[e.k][0],Math.min(W-60,Math.max(60,x)),y-82*sc,e.by?'#e2342a':e.k==='fire'?'#ff8a1f':'#fff',e.by?'#fff':'#1d1613',14)}
   // 全体図
@@ -2788,7 +2788,7 @@ function createStudio(){
    const {t,pos,rk}=data,at=i=>F+(pos[i]-1600)*scaleM-1.96;
    const gap=at(rk[0])-at(rk[n-1]),z=i=>(i-1.5)*1.68;
    const follow=study.cam;
-   for(let i=0;i<n;i++)teams[i].pose(at(i),z(i),t,data.dozing&&i===1?0:17,data.dozing&&i===1?'nap':'',0);
+   for(let i=0;i<n;i++)teams[i].pose(at(i),z(i),t,data.dozing&&i===1?9:17,data.dozing&&i===1?'nap':'',0);
    if(follow<0){
     const mid=(at(rk[0])+at(rk[n-1]))*.5;
     camera.layers.disable(2);
@@ -2878,7 +2878,7 @@ function createStudio(){
    if(cut===-2)groupShot(n,30,-2,17,47);
    if(cut===-3)lens(x,-7.65,4.21+h1,clamp(c+3,-11,11),1.64,1.22,c,46*Math.sqrt(zoom),0);
    for(let i=0;i<n;i++){
-    const e=events[i]?.k||'',stopped=['nap','sleep','wall'].includes(e),velocity=real<=0||stopped?0:Math.abs(speed[i])*2;
+    const e=events[i]?.k||'',velocity=real<=0?0:Math.abs(speed[i])*2;
     teams[i].pose(at(i),rails[i],calm?0:t,calm?0:velocity,e,e==='back'?pi:0);
     anchors.push(point(at(i),3.23,rails[i]))
    }
@@ -3642,13 +3642,13 @@ function animateGuide7(now){
  const t=g.clock,f=Math.floor(t*5),u=t*5-f,race=g.race;
  const pos=g.runs.map((_,i)=>mix(race.frames[f][i],race.frames[f+1][i],u)/10);
  const rk=[0,1,2,3].sort((a,b)=>pos[b]-pos[a]);
- const data={study:g,t,pos,rk,dozing:t>=35.6&&t<36.7};
+ const data={study:g,t,pos,rk,dozing:t>=35.6&&t<39.8};
  if(!failed)try{studio??=createStudio();studio(cv,now,data)}catch(err){console.warn('Guide 2D',err);failed=true}
  if(failed){
   $('.gView .view3')?.remove();cv.style.visibility='visible';
   const [c,w,h]=fit(cv),x=g.cam<0?(pos[rk[0]]+pos[rk[3]])*.5:pos[g.cam],k=w/(g.cam<0?80:43);
   scene(c,w,h,COURSE[0],x,h*.34,k);
-  g.runs.forEach((r,i)=>{c.save();c.translate(w*.5+(pos[i]-x)*k,h*(.52+i*.143));const scale=Math.min(w/520,h/390);c.scale(scale,scale);draw(c,r.look,t,!(data.dozing&&i===1));tag(c,i+1,0,-117,lane(i,4)[0],lane(i,4)[1],14);c.restore()})
+  g.runs.forEach((r,i)=>{c.save();c.translate(w*.5+(pos[i]-x)*k,h*(.52+i*.143));const scale=Math.min(w/520,h/390);c.scale(scale,scale);draw(c,r.look,t,true);tag(c,i+1,0,-117,lane(i,4)[0],lane(i,4)[1],14);c.restore()})
  }
  $('#gLive').textContent=failed?'REPLAY':'3D REPLAY';
  $('#gLeft').textContent=pos[rk[0]]>=1600?'GOAL':Math.ceil(1600-pos[rk[0]])+' m';
@@ -3769,7 +3769,7 @@ function raceGraph7(g){
 
 
 function events7(){
- const events=[['fire','覚醒','速さが1.7秒間、1.45倍に。','2/6'],['wind','追い風','速さが1.8秒間、1.25倍に。','1/6'],['trip','つまずき','0.8秒間、速さが20％に。','1/6'],['nap','居眠り','1.1秒間、速さが5％に。','1/6'],['look','よそ見','1.6秒間、速さが65％に。','1/6']];
+ const events=[['fire','覚醒','約3秒かけて加速。最大で速さ1.45倍。','2/6'],['wind','追い風','約4秒かけて加速。最大で速さ1.25倍。','1/6'],['trip','つまずき','約3秒間、最大で速さが60％に。','1/6'],['nap','居眠り','約4秒間、最大で速さが50％に。','1/6'],['look','よそ見','約3秒間、最大で速さが65％に。','1/6']];
  const item=(k,n,d,r='')=>`<div class="gEffect ${['wind','fire'].includes(k)?'boost':''}"><i>${glyph7(k)}</i><div><b>${n}</b><p>${d}</p></div><strong>${r}</strong></div>`;
  return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが使うカードがあります。')+`<div class="gbSplit">
  <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。</p>
