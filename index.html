@@ -1764,7 +1764,7 @@ async function openClient(){
   });
   c.on('close',()=>fail('部屋との接続が切れました'));c.on('error',()=>fail('通信エラーが発生しました'))
  });
- p.on('error',e=>fail(e.type==='peer-unavailable'?'部屋が見つかりません。部屋名が同じか確認してください。':'接続できませんでした。'))
+ p.on('error',e=>fail(e.type==='peer-unavailable'?'部屋が見つかりません。部屋主が部屋を開いたままか、部屋名が同じか確認してください。':'接続できませんでした。'))
 }
 function freezeRoom(msg){
  let el=$('#handoff');
@@ -1925,8 +1925,8 @@ const bookIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="2
 function head(){const m=V.me;return`<header><div class="wrap"><h1>DERBY PANIC!</h1>${V.no?`<b>第${V.no}レース / 全${V.set.races}</b>`:''}<span class="coin">${yen(m.coins)}枚</span>${V.phase==='lobby'?'<button class="lobbyGuide" id="lobbyGuide" data-a="guide7">'+bookIcon+'遊び方</button>':''}${isHost&&!solo?'<button class="roomTools" data-a="management">部屋管理</button>':''}<button data-a="mute" id="mute">音 ${mute?'オフ':'オン'}</button></div>${walletMobile()}</header>`}
 const url=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
 /* 部屋名入りの招待URL。部屋名は # のうしろに入れるので、サーバーには送られない */
-const roomUrl=()=>url()&&ui.join?url()+'#room='+encodeURIComponent(ui.join):url();
-function invited(){try{const m=/^#room=(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]).trim().slice(0,40):''}catch(e){return''}}
+const roomUrl=()=>url()&&ui.join?url()+'#room='+encodeURIComponent(ui.join).replace(/[!'()*.~_-]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):url();
+function invited(){try{const m=/^#room=(.+)$/.exec(location.hash);if(!m)return'';let t=decodeURIComponent(m[1]);if(/^(?:%[0-9A-F]{2}|[A-Za-z0-9])*%[0-9A-F]{2}(?:%[0-9A-F]{2}|[A-Za-z0-9])*$/i.test(t))try{t=decodeURIComponent(t)}catch(e){}return t.trim().slice(0,40)}catch(e){return''}}
 let invite=invited();if(invite)ui.join=invite;
 addEventListener('hashchange',()=>{const room=invited();if(!room)return;invite=room;if(!V&&!ui.busy){ui.join=room;ui.msg='';render()}else toast('別の部屋への招待です。今の部屋を出てから開いてください')});
 function render(){
