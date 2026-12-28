@@ -1203,7 +1203,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 'use strict';
 /* ===== 調整する場所 ===== */
 const CFG={
-  PREFIX:'gochamaze-derby-v4-', // 部屋番号の前につく文字
+  PREFIX:'gochamaze-derby-v5-', // 部屋番号の前につく文字（ルールを変えたら数字を上げる）
   NMIN:8,NMAX:18, // 出走数（この間でランダム）
   DIST:1000,    // コースの長さ
   RETURN:.95,   // 払戻率（1で損得なし）
@@ -1331,10 +1331,11 @@ const volatility=[
 const modeIndex=k=>Number.isInteger(k)&&volatility[k]?k:1;
 const raceMode=set=>volatility[modeIndex(set?.chaos)];
 const chance7=m=>Math.round(m.event*100)+'%';
+const HEAVY=.013; // 重りの強さ（大きいほど遅くなる）
 function sim(runs,cond,course,len,r,full,sab=[],chaos=1){
  const mode=volatility[modeIndex(chaos)],luck=mode.luck;
  const C=COURSE[course],n=runs.length,dt=.2,D=C.d,p=new Float64Array(n),fin=new Float64Array(n),noise=new Float64Array(n),frames=[],evs=[];
- const heavy=new Float64Array(n);for(const s of sab)if(s.k==='heavy')heavy[s.i]=Math.min(.30,heavy[s.i]+.043);
+ const heavy=new Float64Array(n);for(const s of sab)if(s.k==='heavy')heavy[s.i]=Math.min(.30,heavy[s.i]+HEAVY);
  const pace=Math.max(-1,Math.min(1,(r()-.5)*1.9+(runs.filter(x=>x.style===0).length-2.7)*.14));
  const spread=.22+1.85*r()**2.25;
  // レース時計を距離と走路に合わせ、実際の観戦時間は約 48〜84 秒に短縮。
@@ -1395,8 +1396,9 @@ function makeOdds(runs,course,len,mult,M=2800,chaos=1){
   const add=(ty,a,p)=>{const k=keyOf(ty,a);R[ty][k]=(R[ty][k]||0)+p};
   for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(b!==a)for(let c=0;c<n;c++)if(c!==a&&c!==b){
     const p=(T[(a*n+b)*n+c]+K*pw[a]*pw[b]/(1-pw[a])*pw[c]/(1-pw[a]-pw[b]))/(M+K);
-    add('win',[a],p);for(const x of[a,b,c])add('place',[x],p);add('waku',[F[a],F[b]],p);add('quin',[a,b],p);add('exac',[a,b],p);
+    add('win',[a],p);for(const x of[a,b,c].slice(0,placeTop(n)))add('place',[x],p);add('waku',[F[a],F[b]],p);add('quin',[a,b],p);add('exac',[a,b],p);
     add('wide',[a,b],p);add('wide',[a,c],p);add('wide',[b,c],p);add('trio',[a,b,c],p);add('tri',[a,b,c],p)}
+  for(const t in R)if(!onSale(t,n))R[t]={};
   for(const t in R)for(const k in R[t]){const x=Math.min(9999,Math.max(1.1,CFG.RETURN/R[t][k])*mult);R[t][k]=x>=100?Math.round(x):Math.round(x*10)/10}
   return R;
 }
@@ -1417,7 +1419,11 @@ function expand(s,n){
   return R;
 }
 const points=(s,n)=>s.ty==='win5'?s.cols.reduce((a,c)=>a*c.length,1):expand(s,n).length*(s.ty==='ouen'?2:1);
-function winKeys(ty,o,n){const[a,b,c]=o,K=(...x)=>keyOf(ty,x);return ty==='win'?[K(a)]:ty==='place'?[K(a),K(b),K(c)]:ty==='waku'?[K(frameOf(a,n),frameOf(b,n))]:ty==='quin'||ty==='exac'?[K(a,b)]:ty==='wide'?[K(a,b),K(a,c),K(b,c)]:[K(a,b,c)]}
+// 発売ルール（JRAに合わせる）: 複勝は8頭以上で3着まで、5〜7頭は2着まで、4頭以下は発売なし。ワイドと3連複は4頭以上
+const placeTop=n=>n>=8?3:n>=5?2:0;
+const onSale=(ty,n)=>ty==='place'||ty==='ouen'?placeTop(n)>0:ty==='wide'||ty==='trio'?n>=4:true;
+const betDesc=(ty,n)=>ty==='place'&&placeTop(n)===2?'2着以内に入る1体（7頭以下のため）':BT[ty].d;
+function winKeys(ty,o,n){if(!onSale(ty,n))return[];const[a,b,c]=o,K=(...x)=>keyOf(ty,x);return ty==='win'?[K(a)]:ty==='place'?o.slice(0,placeTop(n)).map(x=>K(x)):ty==='waku'?[K(frameOf(a,n),frameOf(b,n))]:ty==='quin'||ty==='exac'?[K(a,b)]:ty==='wide'?[K(a,b),K(a,c),K(b,c)]:[K(a,b,c)]}
 // 通常券のオッズは小数1桁。整数で乗算してから端数を切り捨てる。
 const payout7=(stake,odds)=>Math.floor(stake*Math.round(odds*10)/10);
 function settle(b,o,n,odds,p){const have=new Set(expand(b,n));let g=0;for(const t of b.ty==='ouen'?['win','place']:[b.ty])for(const k of winKeys(t,o,n))if(have.has(k)){const pay=payout7(b.amt,odds[t][k]);g+=pay;if(p)p.shot=Math.max(p.shot||0,pay)}return g}
@@ -1463,7 +1469,7 @@ function cpuBet(p){
   const N=S.runs.length;
   if(p.card&&mayUse(p)&&Math.random()<.5)useCard(p,Object.keys(S.odds.win).sort((a,b)=>S.odds.win[a]-S.odds.win[b])[Math.floor(Math.random()*4)]|0);
   const m=1+Math.floor(Math.random()*3);
-  for(let j=0;j<m;j++){const ty=['win','win','place','place','ouen','waku','quin','wide','wide','exac','trio','tri'][Math.floor(Math.random()*12)],k=BT[ty].k,ps=[];
+  for(let j=0;j<m;j++){const ty=pick(Math.random,['win','win','place','place','ouen','waku','quin','wide','wide','exac','trio','tri'].filter(t=>onSale(t,N))),k=BT[ty].k,ps=[];
     while(ps.length<k){let x=S.runs.map((_,i)=>ps.includes(i)?0:1/S.odds.win[i]*(p.tip.i===i?(p.tip.good?1.8:.4):1)),s=x.reduce((a,b)=>a+b)*Math.random(),i=0;while(i<x.length-1&&(s-=x[i])>0)i++;if(!ps.includes(i))ps.push(i)}
     let c=ty==='waku'?ps.map(i=>frameOf(i,N)):ps;
     const amt=Math.min(k===3||ty==='exac'?300:1e9,Math.floor(p.coins*(.06+Math.random()*.2)/100)*100);if(amt>=CFG.MIN)placeBet(p,{ty,mode:'normal',cols:[c],amt})}
@@ -1473,7 +1479,7 @@ function placeBet(p,m){
   if(S.phase!=='bet'||p.ready&&!p.cpu)return'いまは買えません';
   const N=S.runs.length,bad='選び方が正しくありません';
   if(!Object.hasOwn(BT,m.ty)||!Object.hasOwn(MODE,m.mode)||!Array.isArray(m.cols)||m.cols.length>5)return bad;
-  const w=m.ty==='win5';if(w&&!(S.w5&&S.no===S.set.races-4))return'WIN5はいま買えません';
+  const w=m.ty==='win5';if(w&&!(S.w5&&S.no===S.set.races-4))return'WIN5はいま買えません';if(!onSale(m.ty,N))return BT[m.ty].n+'は、この頭数では発売されません';
   const cols=[];for(let i=0;i<5;i++){const c=m.cols[i]||[],lim=w?S.w5[i].runs.length:m.ty==='waku'?8:N;if(!Array.isArray(c)||c.length>CFG.NMAX||!c.every(x=>Number.isInteger(x)&&x>=0&&x<lim))return bad;cols.push(m.ty==='waku'&&m.mode==='normal'?[...c]:[...new Set(c)])}
   const b={ty:m.ty,mode:m.mode,multi:!!m.multi,cols,amt:m.amt};b.n=points(b,N);
   if(!b.n)return bad;if(!Number.isInteger(b.amt)||b.amt<CFG.MIN)return`1点${CFG.MIN}枚からです`;
@@ -1533,7 +1539,7 @@ function viewFor(p){
     me:{id:p.id,coins:p.coins,bets:p.bets,w5:p.w5,card:p.card,used:p.used,ready:p.ready,tip:p.tip&&{i:p.tip.i,good:p.tip.good,ok:S.phase==='result'?p.tip.ok:undefined}}};
 }
 function send(id,m){const c=conns[id];if(c&&c.open)try{c.send(JSON.stringify(m))}catch(e){}}
-function push(){if(!solo)store.set('gd_room4',{at:Date.now(),S});for(const p of S.players){if(p.cpu)continue;if(p.id===HOST){if(S.no)CARD_NOW=cardFor();onView(viewFor(p))}else{const c=conns[p.id];if(S.no&&c&&c.open&&c.ck!==cardKey()){c.ck=cardKey();send(p.id,cardFor())}send(p.id,viewFor(p))}}}
+function push(){if(!solo)store.set('gd_room5',{at:Date.now(),S});for(const p of S.players){if(p.cpu)continue;if(p.id===HOST){if(S.no)CARD_NOW=cardFor();onView(viewFor(p))}else{const c=conns[p.id];if(S.no&&c&&c.open&&c.ck!==cardKey()){c.ck=cardKey();send(p.id,cardFor())}send(p.id,viewFor(p))}}}
 function startTick(){clearInterval(hostTick);hostTick=setInterval(()=>{
   const now=Date.now();if(S.phase==='bet'&&now>=S.end)startRace();else if(S.phase==='race'&&now>=S.end)showResult();
   let ch=false;for(const p of S.players)if(p.id!==HOST&&!p.cpu){const on=!!conns[p.id]?.open&&now-p.seen<15000;if(on!==p.on){p.on=on;ch=true}}
@@ -1618,7 +1624,7 @@ function stopNetwork(delay=0){
  if(old){if(delay)setTimeout(()=>old.destroy(),delay);else old.destroy()}
 }
 function leaveRoom(msg,delay=0){
- if(isHost&&!solo)store.del('gd_room4');
+ if(isHost&&!solo)store.del('gd_room5');
  stopNetwork(delay);joinInfo=null;transfer=null;S=null;V=null;key='';CARD_NOW=waitV=null;isHost=solo=false;ui.busy=false;ui.msg=msg;ui.join='';HOST='host';mk.on=false;clearMarket(true);
  $('#fieldbook')?.close();$('#management')?.remove();$('#lobbySettings')?.remove();$('#roster')?.remove();$('#handoff')?.remove();$('#forming')?.remove();render();scrollTo(0,0)
 }
@@ -1699,7 +1705,7 @@ async function receiveTransfer(m,c){
 function finishTransfer(){
  clearTimeout(transferTimer);
  for(const id of Object.keys(conns))if(id!==transfer.id)send(id,{t:'redirect'});
- if(store.get('gd_room4')?.S?.owner===HOST)store.del('gd_room4');
+ if(store.get('gd_room5')?.S?.owner===HOST)store.del('gd_room5');
  const old=peer;peer=null;conns={};isHost=false;S=null;transfer=null;
  $('#handoff')?.remove();$('#management')?.remove();render();
  setTimeout(()=>old.destroy(),1200);
@@ -1729,7 +1735,7 @@ function onView(v){
   const fresh=nk!==key;V=v;key=nk;if(!transfer)$('#handoff')?.remove();if($('#management')&&isHost&&JSON.stringify(old?.players)!==JSON.stringify(v.players))management();
   const reading=v.phase!=='lobby'&&$('#fieldbook');if(reading)reading.close();
   if(v.phase==='bet'&&!fresh)settleRequest(v);
-  if(fresh){toast('');legNo=0;sortBy='no';sortDir=1;clearMarket(true);slot=-1;trayOpen=false;if(v.phase==="race"){watched=-1;camMode=calm?2:0}ui.cols=blank();ui.col=0;ui.amt=0;ui.aim=null;if(ui.ty==='win5')ui.ty='win';scrollTo(0,0);if(v.phase==='bet')tune([523,659,784]);if(v.phase==='result'){const me=v.players.find(p=>p.id===v.me.id);tune(me.delta>0?[659,784,988,1319]:[330,294,262])}if(v.phase==='final')tune([523,523,523,659,784,0,659,784],.15);if(reading)toast('レースが始まるので、遊び方を閉じました')}
+  if(fresh){toast('');legNo=0;sortBy='no';sortDir=1;clearMarket(true);slot=-1;trayOpen=false;if(v.phase==="race"){watched=-1;camMode=calm?2:0}ui.cols=blank();ui.col=0;ui.amt=0;ui.aim=null;if(ui.ty==='win5'||v.runs&&!onSale(ui.ty,v.runs.length)){ui.ty='win';ui.mode='normal';ui.multi=false}scrollTo(0,0);if(v.phase==='bet')tune([523,659,784]);if(v.phase==='result'){const me=v.players.find(p=>p.id===v.me.id);tune(me.delta>0?[659,784,988,1319]:[330,294,262])}if(v.phase==='final')tune([523,523,523,659,784,0,659,784],.15);if(reading)toast('レースが始まるので、遊び方を閉じました')}
   else if(v.phase==='race')return;
   // ほかの人の操作では、名簿と順位だけ書き換える（自分の操作中の画面を崩さない）
   else if((v.phase==='bet'||v.phase==='result')&&JSON.stringify(old.me)===JSON.stringify(v.me)){$('#ppl').innerHTML=people();if($('#rk'))$('#rk').innerHTML=rankList(true);return}
@@ -1781,7 +1787,7 @@ function formatLobby(){
   '<label>'+label+'<strong>'+s[k]+unit+'</strong></label>';
  return '<section class="panel format6"><div class="f6title"><h2>ゲーム設定</h2><small>'+(isHost?'ホストが変更できます':'ホストが設定中')+'</small></div>'+
  '<div class="f6fields">'+options('lmin','最少出走馬数','minH',18,3,'頭')+options('lmax','最多出走馬数','maxH',18,3,'頭')+options('lraces','レース数','races',99,1,'レース')+timePicker7(s,'lVote',isHost)+'</div>'+
- '<p class="f6tip">'+(s.minH===s.maxH?'全レース '+s.minH+'頭固定':'最少と最多を同じにすると頭数を固定できます。')+'</p>'+
+ '<p class="f6tip">'+(s.minH===s.maxH?'全レース '+s.minH+'頭固定':'最少と最多を同じにすると頭数を固定できます。')+(s.minH<8?'<br>7頭以下は複勝が2着まで。4頭以下は複勝・応援、3頭はワイド・3連複も発売されません。':'')+'</p>'+
  intensity7(s)+'<h3>1位の条件</h3><div class="f6choices">'+Object.entries(championships).map(([key,[label,desc]],i)=>'<button '+(isHost?'data-a="goal:'+key+'"':'disabled')+' aria-pressed="'+(key===chosen)+'"><b><i>'+(key===chosen?'✓':'')+'</i>'+label+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
  '<p class="f6tip">同点の場合は同順位です。'+(s.races>=5?'WIN5は最終レースで精算します。':'5レース以上でWIN5が登場します。')+'</p>'+
  '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ 妨害は1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
@@ -1829,7 +1835,7 @@ const icon=(k,size=21)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="'+si
 })[k]+'"/></svg>';
 const mark='<i class="checker"></i>';
 function vTop(){
- const sv=store.get('gd_room4'),ok=sv&&sv.S&&Date.now()-sv.at<3*36e5,dis=ui.busy?'disabled':'';
+ const sv=store.get('gd_room5'),ok=sv&&sv.S&&Date.now()-sv.at<3*36e5,dis=ui.busy?'disabled':'';
  return `<main class="home"><div class="hero"><canvas id="hero" aria-hidden="true"></canvas></div>
  <nav class="toolrow"><div class="brand">${mark} DERBY <em>PANIC!</em></div><div class="toolbtn">
  <button data-a="mute" aria-label="音の切り替え" title="音を切り替える">${icon(mute?'muted':'sound')}</button><button class="horseman" data-a="roster">出走馬管理</button><button data-a="settings">${icon('settings',18)}初期設定</button></div></nav>
@@ -1998,7 +2004,7 @@ function courseSketch(c){
 function statSheet(){
  const w=ui.ty==='win5',f=w?V.w5[legNo]:V,runs=f.runs,n=runs.length,C=COURSE[f.course],win=w?f.win:V.odds.win;
  const popular=runs.map((_,i)=>i).sort((a,b)=>win[a]-win[b]);
- const rows=runs.map((r,i)=>({no:i,name:r.name,jockey:r.jockey,ride:skill(r),style:r.style,spd:r.spd,sta:r.sta,gut:r.gut,surf:+surfaceFit(r,C),band:-Math.abs(bandOf(r)-C.band),pop:popular.indexOf(i)+1,win:win[i],place:w?0:V.odds.place[i]}));
+ const rows=runs.map((r,i)=>({no:i,name:r.name,jockey:r.jockey,ride:skill(r),style:r.style,spd:r.spd,sta:r.sta,gut:r.gut,surf:+surfaceFit(r,C),band:-Math.abs(bandOf(r)-C.band),pop:popular.indexOf(i)+1,win:win[i],place:w?0:V.odds.place[i]??0}));
  rows.sort((a,b)=>sortDir*(typeof a[sortBy]==='string'?a[sortBy].localeCompare(b[sortBy],'ja'):a[sortBy]-b[sortBy])||a.no-b.no);
  const value=x=>`<span class="metric ${x>=90?'excellent':x>=80?'strong':''}">${x}</span>`;
  const hint=V.me.tip,info=hint?`${hint.i+1}番 ${esc(V.runs[hint.i].name)} は調子が${hint.good?'良い':'悪い'}らしい`:'';
@@ -2020,7 +2026,7 @@ function statSheet(){
   ${value(a.spd)}${value(a.sta)}${value(a.gut)}
   <span class="surfaceStat ${a.surf?'fitGood':''}"><span>${surfaces[favOf(r)]}</span><i>${favOf(r)?'ダ':'芝'}</i></span>
   <span class="bandStat ${a.band===0?'fitGood':''}"><span>${LEN[bandOf(r)].n}</span><i>${['短','マ','中','長'][bandOf(r)]}</i></span>
-  <span class="favRank f${a.pop}">${a.pop}</span><b class="winStat f${a.pop}">${a.win}</b><span>${w?tier>=0?'✓':'＋':a.place}</span></button>`
+  <span class="favRank f${a.pop}">${a.pop}</span><b class="winStat f${a.pop}">${a.win}</b><span>${w?tier>=0?'✓':'＋':a.place||'—'}</span></button>`
  }).join('')}</div></div>
  <div class="statFoot"><small>★ 自馬　<b>緑は今回の適性に一致</b>　列名で並べ替え</small><div id="ppl" class="ppl">${people()}</div>${isHost?'<button id="cl" data-a="close">締切・発走</button>':''}</div>
  `
@@ -2134,7 +2140,7 @@ function bettingHorse(R,i,n,pop,bar){
  <span class="pilot">${icon('user',13)}${esc(R.jockey||'おまかせ')} <b class="rideStat">騎手力 ${skill(R)}</b></span>
  <span class="fitRow">適性 ${fitBadges(R,COURSE[V.course])}</span>
  <span class="st">${bar('速さ',R.spd)}${bar('体力',R.sta)}${bar('根性',R.gut)}</span></span>
- <span class="od"><small class="pop p${pop}">${ui.ty==='waku'?(frameOf(i,n)+1)+'枠':pop+'番人気'}</small><b>${V.odds.win[i]}</b><small>複 ${V.odds.place[i]}</small></span>
+ <span class="od"><small class="pop p${pop}">${ui.ty==='waku'?(frameOf(i,n)+1)+'枠':pop+'番人気'}</small><b>${V.odds.win[i]}</b><small>${V.odds.place[i]?'複 '+V.odds.place[i]:'複 —'}</small></span>
  </button>`
 }
 /* この投票画面で保有している馬券。購入順と元の取消インデックスを両方保持する。 */
@@ -2223,15 +2229,15 @@ function betRail(m,b,k,w5ok,n,L,pt,cost,mx,colN,multi){
  const free=!m.ready&&(m.coins>=CFG.MIN||bought);
  const marks=mk.on?oddSelections():steps?`<div class="orders">${Array.from({length:k},(_,j)=>{
  const a=ui.cols[0][j];return `<button class="order tier${j} ${next===j?'expect':''}" data-a="slot:${j}" ${a===undefined&&j>ui.cols[0].length?'disabled':''}><small>${j+1}${b.o?'着':ui.ty==='waku'?'枠目':'頭目'}</small>${a===undefined?'<i>＋</i>':ui.ty==='waku'?fnum(a):num(a)}</button>`
- }).join('')}</div>`:`<div class="sel1">${ui.cols.some(c=>c.length)?selHtml(ui):'<span class="mut">'+b.d+'</span>'}</div>`;
+ }).join('')}</div>`:`<div class="sel1">${ui.cols.some(c=>c.length)?selHtml(ui):'<span class="mut">'+betDesc(ui.ty,V.runs.length)+'</span>'}</div>`;
  return `<aside class="betpanel" aria-label="馬券購入"><div class="sliphead"><i class="checker"></i><h2>馬券購入</h2><button data-a="tray" class="mobonly" aria-label="購入パネルを閉じる">${icon('x')}</button><span>${raceMode(V.set).name}</span></div>
  ${compactWallet()}<div class="slipbody">${free?`
  <div class="unit"><div class="cap"><em>01</em>券種 <small>${b.n}</small></div>
- <div class="bettypes">${Object.entries(BT).map(([q,v])=>`<button data-a="ty:${q}" id="t${q}" aria-pressed="${ui.ty===q}" ${q==='win5'&&!w5ok?'disabled title="最後の5レースの初戦で購入できます"':''}>${v.n}</button>`).join('')}</div>
+ <div class="bettypes">${Object.entries(BT).map(([q,v])=>`<button data-a="ty:${q}" id="t${q}" aria-pressed="${ui.ty===q}" ${q==='win5'&&!w5ok?'disabled title="最後の5レースの初戦で購入できます"':!onSale(q,V.runs.length)?'disabled title="この頭数では発売されません"':''}>${v.n}</button>`).join('')}</div>
  ${!mk.on&&k>1&&k<4?`<div class="modebar"><select id="md" aria-label="買い方">${Object.entries(MODE).map(([q,t])=>`<option value="${q}" ${ui.mode===q?'selected':''}>${t}</option>`).join('')}</select>${multi?colN.map((t,i)=>`<button data-a="col:${i}" id="c${i}" class="tier${i}" aria-pressed="${ui.col===i}">${t}</button>`).join(''):''}</div>${ui.mode==='nagashi'&&b.o?`<button class="multibtn" data-a="multi" id="mu" aria-pressed="${ui.multi}">マルチ ${ui.multi?'ON':'OFF'}</button>`:''}`:''}</div>
  <div class="unit"><div class="cap"><em>02</em>買い目 <button class="reset" data-a="clear">選択を解除</button></div>
  ${marks}
- <div class="choicehint">${mk.on?mk.picks.length+'口選択 ／ 購入可能 '+mkLeft()+'口'+(ui.ty==='ouen'?'（1口2点）':''):steps?next<k?`${next+1}${b.o?'着':ui.ty==='waku'?'枠目':'頭目'}を出走表から選択`:'買い目の欄を押して入れ替え':multi?ui.mode==='nagashi'?'軸と相手を切り替えて選択':'列を切り替えて選択':ui.ty==='win5'?'各レースから1頭以上を選択':b.d}</div>
+ <div class="choicehint">${mk.on?mk.picks.length+'口選択 ／ 購入可能 '+mkLeft()+'口'+(ui.ty==='ouen'?'（1口2点）':''):steps?next<k?`${next+1}${b.o?'着':ui.ty==='waku'?'枠目':'頭目'}を出走表から選択`:'買い目の欄を押して入れ替え':multi?ui.mode==='nagashi'?'軸と相手を切り替えて選択':'列を切り替えて選択':ui.ty==='win5'?'各レースから1頭以上を選択':betDesc(ui.ty,V.runs.length)}</div>
  <button class="mobonly pickmore" data-a="tray">${mk.on?"オッズ一覧":listView?"一覧":"出走表"}に戻る ${icon('right',15)}</button>
  </div>
  <div class="unit"><div class="cap"><em>03</em>1点の金額 <strong>${yen(ui.amt)}<small> 枚</small></strong></div>
@@ -2262,7 +2268,7 @@ function vBet(){
  ${courseSketch(C)}
  <div class="deadline"><small>投票締切まで</small><span class="tm" id="tm"></span></div></div>
  ${m.tip?`<div class="insider"><b>耳より情報</b><span>${m.tip.i+1}番 ${esc(V.runs[m.tip.i].name)} は調子が${m.tip.good?'良い':'悪い'}らしい</span><small>信頼度 ${CFG.TIP*100}%</small></div>`:''}${vCard()}
- <div class="listhead marketTitle">${buySwitch()}<span class="pickLabel">${B.n}　${mk.on?'オッズ一覧':m.ready?'投票確定済み':k>1&&k<4&&ui.mode==='normal'?(next<k?next+1+(B.o?'着':ui.ty==='waku'?'枠目':'頭目')+'を選択':'選択完了'):multi?colN[ui.col]+'を選択':B.d}</span><small>${mk.on?'買い目をクリックで複数選択':'単勝オッズ順の人気を表示'}</small></div>
+ <div class="listhead marketTitle">${buySwitch()}<span class="pickLabel">${B.n}　${mk.on?'オッズ一覧':m.ready?'投票確定済み':k>1&&k<4&&ui.mode==='normal'?(next<k?next+1+(B.o?'着':ui.ty==='waku'?'枠目':'頭目')+'を選択':'選択完了'):multi?colN[ui.col]+'を選択':betDesc(ui.ty,V.runs.length)}</span><small>${mk.on?'買い目をクリックで複数選択':'単勝オッズ順の人気を表示'}</small></div>
  ${mk.on?oddsBoard():ui.ty==='win5'?vW5():`<div class="runs">${V.runs.map((R,i)=>bettingHorse(R,i,n,popular.indexOf(i)+1,bar)).join('')}</div>`}
  <div id="ppl" class="ppl">${people()}</div>
  ${isHost?'<p style="margin-top:12px"><button data-a="close" id="cl">すぐ締め切って発走</button></p>':''}`}
@@ -3134,8 +3140,8 @@ function management(){
  <div class="manageFoot"><small>全員の対戦を終了し、部屋を削除します。</small><button class="danger" data-a="explode">部屋を爆発</button></div>`;
  d.onclose=()=>d.remove();document.body.append(d);d.showModal()
 }
-function takeName(){
- for(const [id,key,label] of [['name','name','プレイヤー名'],['horseName','horse'],['riderName','rider'],['join','join','部屋名']]){
+function takeName(needRoom=true){
+ for(const [id,key,label] of [['name','name','プレイヤー名'],['horseName','horse'],['riderName','rider'],['join','join',needRoom&&'部屋名']]){
   const el=$('#'+id);ui[key]=el.value.trim();el.setCustomValidity('');
   if(label&&!ui[key]){el.setCustomValidity(label+'を入力してください');el.reportValidity();el.focus();return false}
  }
@@ -3154,14 +3160,14 @@ const roomActions={
  },
  host(){if(!takeName())return;busy(async()=>{joinInfo=await roomKeys();await openHostSafe(()=>localRoom(joinInfo.code),joinInfo.code)})},
  solo(){
-  if(!takeName())return;
+  if(!takeName(false))return;
   joinInfo=null;solo=isHost=true;localRoom('SOLO');for(let i=0;i<5;i++)addCpu();startTick();push()
  },
  join(){if(!takeName())return;busy(async()=>{joinInfo=await roomKeys();await openClient()})},
  resume(){
   if(!takeName())return;
   busy(async()=>{
-   const s=store.get('gd_room4')?.S;joinInfo=await roomKeys();
+   const s=store.get('gd_room5')?.S;joinInfo=await roomKeys();
    if(!s||s.proof!==joinInfo.proof||s.players.find(x=>x.id===s.owner)?.name!==clean(ui.name))throw Error('前の部屋のホスト名と部屋名を入力してください');
    HOST=s.owner;
    for(const p of s.players)if(!p.cpu&&p.id!==HOST){p.on=false;p.seen=Date.now()}
@@ -3571,7 +3577,7 @@ function animateGuide7(now){
 }
 
 
-const types7=['win','place','quin','wide','exac','trio','tri'];
+const types7=['win','quin','wide','exac','trio','tri'];
 // 練習レースのオッズは同じ4頭で2,800回計算した値を固定。
 const practiceOdds7=[{"0":6.6,"1":30,"2":2.3,"3":2.3},{"0":1.4,"1":2.1,"2":1.1,"3":1.1},{"0-1":35.5,"0-2":6.7,"0-3":7.2,"1-2":22.2,"1-3":19.3,"2-3":1.6},{"0-1-2":99.9,"0-1-3":91.2,"0-2-1":65.9,"0-2-3":17.9,"0-3-1":50.1,"0-3-2":25.5,"1-0-2":256,"1-0-3":307,"1-2-0":245,"1-2-3":141,"1-3-0":212,"1-3-2":97.6,"2-0-1":64.3,"2-0-3":15.7,"2-1-0":112,"2-1-3":39.9,"2-3-0":5.4,"2-3-1":7.2,"3-0-1":60.7,"3-0-2":15.7,"3-1-0":126,"3-1-2":34.7,"3-2-0":5.6,"3-2-1":7.3}];
 {
@@ -3579,6 +3585,7 @@ const practiceOdds7=[{"0":6.6,"1":30,"2":2.3,"3":2.3},{"0":1.4,"1":2.1,"2":1.1,"
  for(const k of keys){const [a,b,c]=k.split('-').map(Number),p=1/tri[k]/all,add=(ty,x)=>{const q=keyOf(ty,x);sum[ty][q]=(sum[ty][q]||0)+p};
   add('exac',[a,b]);add('trio',[a,b,c]);for(const x of [[a,b],[a,c],[b,c]])add('wide',x)}
  practiceOdds7.splice(3,0,...['wide','exac','trio'].map(ty=>Object.fromEntries(Object.entries(sum[ty]).map(([k,p])=>[k,Math.round(Math.max(1.1,CFG.RETURN/p)*10)/10]))));
+ practiceOdds7.splice(1,1); // 4頭立てでは複勝を発売しない
 }
 /* 遊び方の例のレース（10頭立て）。○×と点数は、本番と同じ計算式で出している */
 const demo7={n:10,order:[2,7,4],odds:{win:{2:5.2},place:{2:1.9,7:3.4,4:2.3},waku:{'2-6':12.4},quin:{'2-7':28.6},wide:{'2-7':9.5,'2-4':4.8,'4-7':11.2},exac:{'2-7':48.3},trio:{'2-4-7':52.7},tri:{'2-7-4':286}}};
@@ -3625,6 +3632,7 @@ function book7(){
  <div class="five7">${w5.map((c,i)=>`<div><small>第${i+4}R</small>${c.map(x=>num(x,size[i])).join('')}</div>`).join('')}</div>
  <p>この例は 1×2×1×1×2 ＝ <strong>${points({ty:'win5',cols:w5})}点</strong>。5レースとも、選んだ馬が1着なら当たりです。</p>
  <p>全8レースなら、<strong>買えるのは第4レースの投票中だけ</strong>。払戻は最終レースの後です。全4レース以下では登場しません。</p></article></div>
+ <div class="gNote"><b>頭数が少ないとき</b>　5〜7頭のレースは、複勝が2着までになります。4頭以下は複勝と応援、3頭はワイドと3連複も発売されません。</div>
  <details class="gMore"><summary>枠連の「枠」って何？</summary><p>馬を8つのグループに分けたものです。9頭以上のときは、外側の8枠から順に1枠あたりの頭数が増えます。例の10頭立てでは次のとおりです。</p>
  <div class="frames7">${Array.from({length:8},(_,f)=>`<div>${fnum(f)}<span>${Array.from({length:demo7.n},(_,i)=>i).filter(i=>frameOf(i,demo7.n)===f).map(i=>num(i,demo7.n)).join('')}</span></div>`).join('')}</div>
  <p>⑦と⑧が1・2着なら、どちらも7枠なので「7枠－7枠」が当たり。同じ枠どうしは、その枠に2頭以上いるときだけ買えます。</p></details></section>
@@ -3642,7 +3650,7 @@ function tickets7(){
  const g=lesson7,ty=types7[g.ty],b=BT[ty],p=g.picks,ready=p.length===b.k,odds=practiceOdds7[g.ty][keyOf(ty,p)],cash=payout7(g.amount,odds||0);
  const hit=ready&&winKeys(ty,g.race.order,4).includes(keyOf(ty,p));
  return lead7('BETTING GUIDE','馬券の買い方','全10券種を、同じレースの結果を使って説明します。最後に練習もできます。')+`<div class="jump7">${[['types','全10券種'],['ways','まとめ買い'],['steps','画面の操作'],['try','練習する']].map(([k,t])=>gButton('jump:'+k,t)).join('')}</div>${book7()}
- <section id="g7try" class="sec7"><h3>4頭で練習してみよう</h3><p>最初の映像と同じレースです。ここでは実際のコインは減りません。</p>`+`<div class="gbSplit">
+ <section id="g7try" class="sec7"><h3>4頭で練習してみよう</h3><p>最初の映像と同じレースです。ここでは実際のコインは減りません。4頭立てなので複勝と応援はありません。</p>`+`<div class="gbSplit">
  <div class="gbPanel"><h3>1　券種を選ぶ</h3><div class="gPills try7">${types7.map((k,i)=>gButton('ty:'+i,BT[k].n,i===g.ty)).join('')}</div>
  <p>${b.d.replaceAll('体','頭')}。${b.o?'1着から順に選びます。':'選んだ馬をもう一度押すと解除できます。'}</p>
  <h3>2　馬を選ぶ</h3><div class="gHorses">${g.runs.map((r,i)=>gButton('pick:'+i,`${bib7(i)}${pic(r)}<span>${r.name}<small>${STYLE[r.style]}　単勝 ${practiceOdds7[0][i]}倍</small></span><b>${p.includes(i)?(b.o?(p.indexOf(i)+1)+'着':'✓'):''}</b>`,p.includes(i),g.paid?'disabled':'')).join('')}</div></div>
