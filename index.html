@@ -710,6 +710,9 @@ body:has(.wallet) #toast{top:62px;border:1px solid #9fe9cf;background:#05584c;bo
 .steps7 b:before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffd931;font-size:14px}
 #fieldbook .try7{display:grid;grid-template-columns:repeat(4,1fr)}
 @media(max-width:760px){.tGrid7,.wGrid7{grid-template-columns:minmax(0,1fr)}.steps7{grid-template-columns:minmax(0,1fr)}.frames7{grid-template-columns:repeat(4,1fr)}.jump7{gap:5px}#fieldbook .jump7 button{padding:5px 2px;font-size:12px}.result7{padding:9px 11px;gap:5px 11px;font-size:13px}.result7 small{font-size:11px}.result7>b{width:100%}.tCard7,.wCard7{padding:13px 12px}}
+.lobbyBar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:-6px 0 14px;padding:10px;background:#fff;border:1px solid #cddcef;border-radius:14px;box-shadow:0 6px 18px #0b2a5222}
+.lobbyBar>b{grid-column:1/-1;text-align:center;padding:8px}.lobbyBar .go{min-height:50px;font-size:18px}
+@media(max-width:630px){.lobbyBar{grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}.lobbyBar .go{grid-column:1/-1;min-height:46px}.lobbyBar button:not(.go){padding:6px 2px;font-size:13px;min-height:40px}}
 .lobbyGuide{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 header .lobbyGuide{background:#fff;color:#082451;border-color:#fff}header .lobbyGuide:hover{background:#ffdf36}
 @media(max-width:630px){header .wrap .lobbyGuide{font-size:12px;padding:5px 9px;gap:4px}.lobbyGuide svg{width:16px}}
@@ -1899,13 +1902,12 @@ function vTop(){
  <button data-a="cancel" class="go">決定</button></dialog>
 </main>`
 }
-function vLobby(){const n=V.players.length;return`<main class="wrap lobbyPage"><div class="two" style="margin-top:0"><section class="panel">
+function vLobby(){const n=V.players.length;return`<main class="wrap lobbyPage"><div class="lobbyBar">${isHost?`<button class="go" data-a="start" id="st">レース開始</button><button data-a="roster" id="ro">出走馬管理</button><button data-a="cpu" id="ac" ${V.players.filter(p=>p.cpu).length>=8?'disabled':''}>CPUを足す</button><button data-a="nocpu" id="nc" ${V.players.some(p=>p.cpu)?'':'disabled'}>CPUを減らす</button>`:'<b>ホストが開始するまでお待ちください</b>'}</div><div class="two" style="margin-top:0"><section class="panel">
  <div class="lobbyHead"><div><small>${solo?'SOLO':'MULTIPLAYER'}</small><h2>${solo?'ひとりで遊ぶ':'対戦ロビー'}</h2></div><b>${n}人</b></div>
  <div class="roomFacts"><span>${ruleName()}で勝負</span><span>${raceMode(V.set).name}</span><span>投票 ${votingText(V.set.time)}</span><span>全${V.set.races}レース</span><span>${fieldSize(V.set)}</span><span>${routeList[V.set.route]?routeName(routeList[V.set.route]):"コースおまかせ"} ／ ${goingNames[V.set.wet]||"馬場状態おまかせ"}</span><span>${yen(V.set.coins)}枚</span></div>
  ${!solo?`<p class="lobbyNote">参加者は開始画面で同じ部屋名を入力してください。${url()?'招待URLに部屋名は含まれません。':''}</p>${url()?'<button data-a="copy" id="cp">招待URLをコピー</button>':''}`:''}
  <div class="lobbyList">${memberRows(false)}</div>
  <p class="lobbyNote">馬名と騎手名はペアで出走します。参加者が出走頭数より多いレースでは、出る馬をランダムで選びます。</p>
- <div class="lobbyButtons">${isHost?`<button class="go" data-a="start" id="st">レース開始</button><button data-a="roster">出走馬管理</button><button data-a="cpu" id="ac">CPUを足す</button>${V.players.some(p=>p.cpu)?'<button data-a="nocpu" id="nc">CPUを減らす</button>':''}`:'<b>ホストが開始するまでお待ちください</b>'}</div>
  ${isHost&&!solo?'<p class="lobbyNote">このタブでゲームを進行中です。離れる前に「部屋管理」でホスト権を譲渡してください。</p>':''}</section>
   ${formatLobby()}</div></main>`}
 function oddsText(L){const O=V.odds,ty=ui.ty;if(ty==='ouen')return L.length===1?`単${O.win[L[0]]}・複${O.place[L[0]]}倍`:'';const a=L.map(k=>O[ty][k]);const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?lo+'倍':`${lo}〜${hi}倍`}
