@@ -782,6 +782,19 @@ header .startNow:hover{background:#ffe978}header .startNow b{font-size:16px}head
 header .startNow.ask,header .startNow.ask:hover{transition:none;background:#f0384f;color:#fff;box-shadow:0 0 0 3px #f0384f66}
 @media(max-width:760px){header .wrap .startNow{flex:1 1 100%;order:9;display:flex;justify-content:center;align-items:center;gap:10px;min-height:42px}}
 @media(max-height:560px){header .wrap .startNow{flex:0 1 auto;order:0;display:flex;gap:7px;align-items:center;min-height:28px;padding:2px 10px}header .startNow b{font-size:12px}}
+.allChip{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 6px;border-radius:6px;background:#0f5ad0;color:#fff;font-weight:900;font-size:13px;margin:0 2px}
+.allbar{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:5px;margin-top:6px}.allbar button{min-height:30px;padding:3px 4px;font-size:12px;border-radius:8px;white-space:nowrap}.allbar b{color:#0f5ad0;font-weight:900}
+.allbar button[aria-pressed=true]{background:#0f5ad0;border-color:#0f5ad0;color:#fff}.allbar button[aria-pressed=true] b{color:#fff}
+.still .pod,.still .pod *{animation:none!important}
+.whoHead{display:flex;align-items:center;gap:8px}.whoHead h3,.whoHead h2{flex:1;margin:0}.whoHead button{min-height:30px;padding:3px 12px;font-size:12px}
+.whoTabs{display:flex;gap:5px;overflow-x:auto;padding:6px 0;scrollbar-width:thin}.whoTabs button{flex:none;min-height:30px;padding:3px 12px;font-size:13px;border-radius:99px}.whoTabs button[aria-pressed=true]{background:#0f5ad0;border-color:#0f5ad0;color:#fff}
+.slipSum{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}.slipSum .slipNet{margin-left:auto;font-size:22px;font-weight:900}.slipSum small{flex:1 1 100%;font-size:12px;color:#455e7b}
+.outcome{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.outcome small{font-size:.85em;font-weight:700}.tk.hit .outcome .up{color:#05654d}
+.scoreboard [data-a]{cursor:pointer}.scoreboard [data-a]:hover{background:#e7f1ff}
+#allBets{width:min(1240px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:18px;color:#0b2041;overflow:auto;margin:auto}#allBets::backdrop{background:#071c3daa}
+#allBets .whoHead{position:sticky;top:-18px;background:#fff;padding:12px 0;z-index:1}#allBets .whoHead small{color:#455e7b}
+.betCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;align-items:start}.betCards section{border:1px solid #cfdaeb;border-radius:12px;padding:10px 12px}.betCards .isYou{background:#fff8dc;border-color:#e6c84e}
+.betCards .tks{display:grid;gap:5px;margin-top:6px}.betCards .tk{padding:3px 8px;font-size:13px;border-width:1px}.betCards .tk .num{width:20px;height:20px;font-size:11px}
 /* 結果画面。PCでは1画面に収め、入りきらない分だけ枠の中で動かす */
 .rTop{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.rTop .verdict{flex:1 1 320px}.rTop>button{flex:0 1 230px;min-height:44px}
 .rGrid{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}.rGrid .pod{width:100%;margin-bottom:0}
@@ -800,7 +813,7 @@ header .startNow.ask,header .startNow.ask:hover{transition:none;background:#f038
  .rGrid .rOrder{grid-area:1/2/4/3}.rGrid .rPay{grid-area:1/3/4/4}.rGrid .rRank{grid-area:1/4/4/5;margin-bottom:56px}
  .rGrid .pod img{width:auto;max-width:100%;height:clamp(62px,14vh,150px);object-fit:contain}
  .rGrid .pod .bx{padding:5px 4px;font-size:13px;border-radius:12px}.rGrid .pod .st1{padding-block:9px}.rGrid .pod .big{font-size:17px}.rGrid .pod .st1 .big{font-size:23px}.rGrid .pod .bx br:first-of-type{display:none}.rGrid .pod .bx .num{width:22px;height:22px;font-size:12px;margin-left:5px}
- .rMine h2{font-size:26px!important}.rMine .tks{margin-top:6px;gap:5px}.rMine .tk{padding:2px 8px;border-width:1px;font-size:13px;gap:5px}.rMine .tk .num{width:20px;height:20px;font-size:11px}.rMine p{font-size:13px;margin-top:6px!important}.rMine h3{margin-top:8px!important;font-size:14px}
+ .whoTabs{padding:4px 0}.rMine .whoTabs button,.rMine .whoHead button{min-height:25px;padding:1px 10px;font-size:12px}.rMine .whoHead h3{font-size:16px;margin:0!important}.rMine .tks{margin-top:6px;gap:5px}.rMine .tk{padding:2px 8px;border-width:1px;font-size:13px;gap:5px}.rMine .tk .num{width:20px;height:20px;font-size:11px}.rMine p{font-size:13px;margin-top:6px!important}.rMine h3{margin-top:8px!important;font-size:14px}
  .rShop .mut{font-size:11px;line-height:1.4}@media(max-height:760px){.rShop>.mut{display:none}}.rShop .shop{grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.rShop .shop button{padding:6px 9px;font-size:13px;min-height:0}.rShop .shop small{font-size:11px;line-height:1.35}
  .rOrder .pay,.rPay .pay{flex:1;min-height:0;margin-top:4px;gap:0 8px;grid-auto-rows:minmax(20px,36px);overflow:auto;align-content:start;font-size:clamp(12px,1.9vh,15px);line-height:1.2}
  .rOrder .pay .num,.rPay .pay .num,.rPay .pay .fr{height:clamp(18px,2.9vh,26px);font-size:clamp(11px,1.6vh,14px);margin:0 1px}.rOrder .pay .num,.rPay .pay .num{width:clamp(18px,2.9vh,26px)}
@@ -1896,7 +1909,7 @@ function rankList(delta){
  let rank=0,prev=null;
  return '<div class="rank scoreboard'+(V.players.length>9?' many':'')+'" style="--n:'+V.players.length+'">'+ranked().map((p,i)=>{
   if(prev!==raceScore(p)){rank=i+1;prev=raceScore(p)}
-  return '<div class="'+(p.id===V.me.id?'me':'')+'"><b>'+rank+'位</b><span>'+esc(p.name)+(p.on?'':'（切断）')+(p.coins<CFG.MIN?' <small>破産</small>':'')+(delta&&p.ready&&V.phase==='result'?' <em class="okTag">OK</em>':'')+'</span><b>'+scoreText(p)+'</b>'+
+  return '<div class="'+(p.id===V.me.id?'me':'')+'"'+(delta&&V.phase==='result'?' data-a="who:'+p.id+'" title="買い目を見る"':'')+'><b>'+rank+'位</b><span>'+esc(p.name)+(p.on?'':'（切断）')+(p.coins<CFG.MIN?' <small>破産</small>':'')+(delta&&p.ready&&V.phase==='result'?' <em class="okTag">OK</em>':'')+'</span><b>'+scoreText(p)+'</b>'+
    '<small>'+(contest()==='coins'?'':'<i>所持 '+yen(p.coins)+'枚　</i>')+(delta&&p.prize?'<i>馬主賞金 +'+yen(p.prize)+'枚　</i>':'')+(delta?'<i>今回の収支 </i><strong class="'+(p.delta>0?'up':p.delta<0?'dn':'mut')+'">'+(p.delta>0?'+':'')+yen(p.delta)+'枚</strong>':'')+'</small></div>'
  }).join('')+'</div>'
 }
@@ -1965,11 +1978,21 @@ document.addEventListener('change',e=>{
 });
 
 const sep=ty=>BT[ty].o?'→':'-';
+/* 列 j で選べる番号をすべて返す。枠連は枠、WIN5はそのレースの出走馬 */
+const allOf=(ty,j)=>ty==='win5'?V.w5[j].runs.map((_,i)=>i):ty==='waku'?[...new Set(V.runs.map((_,i)=>frameOf(i,V.runs.length)))]:V.runs.map((_,i)=>i);
+/* その列が「全」になっているか。ながしの相手は、軸以外がそろえば全とみなす */
+function isAll(b,j){if(!V?.runs||b.mode==='normal'&&BT[b.ty].k>1&&b.ty!=='win5')return false;const c=b.cols[j]||[];return c.length>1&&allOf(b.ty,j).every(x=>c.includes(x)||b.mode==='nagashi'&&j===1&&b.cols[0].includes(x))}
+const allChip='<span class="allChip">全</span>';
+function allBar(k,B){
+ const unit=ui.ty==='waku'?'枠':'頭',btn=(j,t)=>`<button data-a="all:${j}" id="all${j}" aria-pressed="${isAll(ui,j)}" aria-label="${t}をすべて選ぶ">${t} <b>全</b></button>`;
+ const list=ui.ty==='win5'?V.w5.map((_,j)=>btn(j,V.no+j+'R')):k===1||ui.mode==='box'?[btn(0,'全'+unit+'まとめて')]:ui.mode==='nagashi'?[btn(1,'相手')]:Array.from({length:k},(_,j)=>btn(j,j+1+(B.o?'着':ui.mode==='form'?'列':ui.ty==='waku'?'枠目':'頭目')));
+ return `<div class="allbar" style="--c:${list.length}">${list.join('')}</div>`
+}
 function selHtml(b){const ch=b.ty==='waku'?fnum:b.ty==='win5'?null:x=>num(x),J=(a,s='')=>a.map(ch).join(s);
-  if(b.ty==='win5')return b.cols.map((c,i)=>c.map(x=>num(x,V.w5[i].runs.length)).join('')||'？').join('<b>/</b>');
-  if(BT[b.ty].k===1)return J(b.cols[0]);if(b.mode==='normal')return J(b.cols[0],sep(b.ty));
-  if(b.mode==='box')return'ボックス '+J(b.cols[0]);if(b.mode==='nagashi')return`ながし${b.multi?'（マルチ）':''} 軸${J(b.cols[0])||'？'} 相手${J(b.cols[1])||'？'}`;
-  return b.cols.slice(0,BT[b.ty].k).map(c=>J(c)||'？').join(`<b>${sep(b.ty)}</b>`)}
+  if(b.ty==='win5')return b.cols.map((c,i)=>isAll(b,i)?allChip:c.map(x=>num(x,V.w5[i].runs.length)).join('')||'？').join('<b>/</b>');
+  const T=(j,e='')=>isAll(b,j)?allChip:J(b.cols[j])||e;if(BT[b.ty].k===1)return T(0);if(b.mode==='normal')return J(b.cols[0],sep(b.ty));
+  if(b.mode==='box')return'ボックス '+T(0);if(b.mode==='nagashi')return`ながし${b.multi?'（マルチ）':''} 軸${J(b.cols[0])||'？'} 相手${T(1,'？')}`;
+  return b.cols.slice(0,BT[b.ty].k).map((c,j)=>T(j,'？')).join(`<b>${sep(b.ty)}</b>`)}
 const tkt=(b,x='')=>`<div class="tk ${b.pay>0?'hit':''}"><b>${BT[b.ty].n}</b>${selHtml(b)}<span>${b.n>1?`${b.n}点 × ${yen(b.amt)}枚 = ${yen(b.cost)}枚`:yen(b.amt)+'枚'}</span>${x}</div>`;
 const people=()=>V.players.map(p=>`<span class="${p.on?'':'off'} ${p.ready?'rdy':''}">${esc(p.name)}${p.ready?' OK':p.coins<CFG.MIN&&V.no?' 破産':''}</span>`).join('');
 const bookIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>';
@@ -1992,7 +2015,7 @@ function render(){
   app.innerHTML=!V?vTop():(demo?'<header><div class="wrap"><h1>DERBY PANIC!</h1><b>デモレース</b><button id="mute" data-a="mute">音 '+(mute?'オフ':'オン')+'</button></div></header>':head())+{lobby:vLobby,bet:vBet,race:vRace,result:vResult,final:vFinal}[V.phase]();
   if($('.betpanel'))($('.betpanel .wallet')?$('.slipbody'):$('.betpanel')).scrollTop=railY;
   if($('#heldTickets'))$('#heldTickets').scrollTop=heldY;
-  resetCall();syncWallet();updateTickets();fitSheet();if(V?.phase!=='bet')$('#sheetInfo')?.remove();
+  resetCall();syncWallet();updateTickets();fitSheet();if(V?.phase!=='bet')$('#sheetInfo')?.remove();if(V?.phase!=='result')$('#allBets')?.remove();
   if(f){const e=document.getElementById(f);if(e)e.focus({preventScroll:true})}
   tick();
 }
@@ -2420,7 +2443,7 @@ function betRail(m,b,k,w5ok,n,L,pt,cost,mx,colN,multi){
  <div class="bettypes">${Object.entries(BT).map(([q,v])=>`<button data-a="ty:${q}" id="t${q}" aria-pressed="${ui.ty===q}" ${q==='win5'&&!w5ok?'disabled title="最後の5レースの初戦で購入できます"':!onSale(q,V.runs.length)?'disabled title="この頭数では発売されません"':''}>${v.n}</button>`).join('')}</div>
  ${!mk.on&&k>1&&k<4?`<div class="modebar"><select id="md" aria-label="買い方">${Object.entries(MODE).map(([q,t])=>`<option value="${q}" ${ui.mode===q?'selected':''}>${t}</option>`).join('')}</select>${multi?colN.map((t,i)=>`<button data-a="col:${i}" id="c${i}" class="tier${i}" aria-pressed="${ui.col===i}">${t}</button>`).join(''):''}</div>${ui.mode==='nagashi'&&b.o?`<button class="multibtn" data-a="multi" id="mu" aria-pressed="${ui.multi}">マルチ ${ui.multi?'ON':'OFF'}</button>`:''}`:''}</div>
  <div class="unit"><div class="cap"><em>02</em>買い目 <button class="reset" data-a="clear">選択を解除</button></div>
- ${marks}
+ ${marks}${mk.on?'':allBar(k,b)}
  <div class="choicehint">${mk.on?mk.picks.length+'口選択 ／ 購入可能 '+mkLeft()+'口'+(ui.ty==='ouen'?'（1口2点）':''):steps?next<k?`${next+1}${b.o?'着':ui.ty==='waku'?'枠目':'頭目'}を出走表から選択`:'買い目の欄を押して入れ替え':multi?ui.mode==='nagashi'?'軸と相手を切り替えて選択':'列を切り替えて選択':ui.ty==='win5'?'各レースから1頭以上を選択':betDesc(ui.ty,V.runs.length)}</div>
  <button class="mobonly pickmore" data-a="tray">${mk.on?"オッズ一覧":listView?"一覧":"出走表"}に戻る ${icon('right',15)}</button>
  </div>
@@ -2458,7 +2481,24 @@ function vBet(){
  </section><button class="mobonly railtab" data-a="tray">馬券購入 <b>${m.ready?'確定済':pt+'点'}</b></button></main>`
 }
 const w5live=b=>{const f=V.set.races-4;return b.cols.every((c,i)=>V.winners[f+i]===undefined||c.includes(V.winners[f+i]))};
-const w5tk=()=>V.me.w5.map(b=>tkt(b,`<b class="sp">${b.pay?'的中 +'+yen(b.pay):w5live(b)?'まだ可能性あり':'はずれ'}</b>`)).join('');
+/* 結果画面の買い目。WIN5は買ったレースで代金、最終レースで払戻を数える（今回の収支と同じ数え方） */
+let resultWho={no:0,id:''};
+const signed=x=>`<b class="${x>0?'up':x<0?'dn':'mut'}">${x>0?'+':''}${yen(x)}枚</b>`;
+function betOutcome(b){
+ const w=b.ty==='win5',end=V.no>=V.set.races,bought=!w||V.no===V.set.races-4,paid=!w||end?b.pay||0:0;
+ return{cost:bought?b.cost:0,paid,net:paid-(bought?b.cost:0),text:w&&!end?(w5live(b)?'結果待ち':'はずれ'):paid?'払戻 '+yen(paid)+'枚':'はずれ'}
+}
+function resultSlip(p){
+ const rows=[...p.bets,...p.w5].map(b=>({b,r:betOutcome(b)})).sort((x,y)=>y.r.net-x.r.net),sum=k=>rows.reduce((a,x)=>a+x.r[k],0);
+ const horse=p.prize?V.race.order.findIndex(i=>V.runs[i].owner===p.id):-1;
+ return `<div class="slipSum"><strong>${esc(p.name)}</strong><span class="slipNet">${signed(p.delta)}</span><small>購入 ${yen(sum('cost'))}枚 ／ 払戻 ${yen(sum('paid'))}枚${p.prize?` ／ 馬主賞金 +${yen(p.prize)}枚（${horse+1}着 ${esc(V.runs[V.race.order[horse]]?.name||'')}）`:''}</small></div>
+ <div class="tks">${rows.map(({b,r})=>tkt(b,`<span class="sp outcome"><small>${r.text}</small>${signed(r.net)}</span>`)).join('')||'<p class="mut">このレースは見学でした</p>'}</div>`
+}
+function allBetsDialog(){
+ $('#allBets')?.remove();const d=document.createElement('dialog');d.id='allBets';d.setAttribute('aria-label','みんなの買い目と収支');
+ d.innerHTML=`<div class="whoHead"><h2>みんなの買い目と収支</h2><small>今回の収支が高い順</small><button data-a="closeBets">閉じる</button></div><div class="betCards">${[...V.players].sort((a,b)=>b.delta-a.delta).map(p=>`<section class="${p.id===V.me.id?'isYou':''}">${resultSlip(p)}</section>`).join('')}</div>`;
+ d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{if(e.target===d)d.close()});document.body.appendChild(d);d.showModal()
+}
 function raceBets(){
  const players=[...V.players].sort((a,b)=>Number(b.id===V.me.id)-Number(a.id===V.me.id));
  return `<section class="allSlips"><div class="allSlipsHeading"><h2>みんなの馬券</h2><span>${players.length}人　枠色で表示</span></div>${players.map(p=>{
@@ -2472,7 +2512,7 @@ function vShop(){const m=V.me,rule=V.set.rule==='race'?'1レース':'1ゲーム'
   const no=m.card?`「${CARD[m.card].n}」を持っています。次のレース以降の投票時間に使えます。`:V.set.rule==='game'&&m.used?'このゲームではもう使いました。':'';
   return`<section class="panel rShop"><h3>カードの店</h3><p class="mut">持てるのは1枚、使えるのは${rule}に1枚。だれが何を買ったかは、使うまで秘密です。</p>${no?`<p style="margin-top:8px"><b>${no}</b></p>`:`<div class="shop">${Object.entries(CARD).map(([k,c])=>{const p=price(k);return`<button data-a="shop:${k}" id="sh${k}" ${p>m.coins?'disabled':''}><span>${c.n}</span><small>${c.d}</small><span class="p">${yen(p)}枚で買う</span></button>`}).join('')}</div>`}</section>`}
 function vResult(){
-  const o=V.race.order,m=V.me,me=V.players.find(p=>p.id===m.id),R=V.runs,n=R.length;
+  const o=V.race.order,m=V.me,me=V.players.find(p=>p.id===m.id),R=V.runs,n=R.length,shown=resultWho.no===V.no&&V.players.find(p=>p.id===resultWho.id)||me;
   const pod=(i,c)=>`<div>${pic(R[o[i]])}<div class="bx ${c}"><span class="big">${i+1}着</span><br>${num(o[i])}<br>${esc(R[o[i]].name)}<br><small>${STYLE[R[o[i]].style]} ／ ${esc(R[o[i]].jockey||"おまかせ")}</small></div></div>`;
   const last=V.no>=V.set.races,pays=Object.keys(BT).filter(t=>t!=='win5'&&t!=='ouen').flatMap(t=>winKeys(t,o,n).map(k=>`<b>${BT[t].n}</b><span>${k.split('-').map(x=>t==='waku'?fnum(+x):num(+x)).join(BT[t].o?'→':' ')}</span><b>${V.odds[t][k]}倍</b>`)).join('');
   const f=V.set.races-4,w5=last&&V.w5?`<b>WIN5</b><span>${V.w5.map((x,i)=>num(V.winners[f+i],x.runs.length)).join(' ')}</span><b>${yen(Math.round(w5od(V.w5.map((_,i)=>V.winners[f+i]),V.w5)))}倍</b>`:'';
@@ -2480,10 +2520,11 @@ function vResult(){
   return`<main class="wrap resultPage"><div class="rTop"><div class="verdict"><b>${gap<=.1?'大接戦！':gap>=1?'圧勝！':gap<=.35?'接戦を制した！':'堂々の勝利！'}</b>　1着タイム ${showTime(V.race.fin[o[0]]*(V.race.clock||1))}　／　2着との差 ${gap.toFixed(3)}秒${V.race.at200?'<span>残り200mで'+V.race.at200+'位 → 1着</span>':''}</div>${isHost?`<button class="go" data-a="next" id="nx">${last||V.allBroke?'最終結果を見る':V.no===V.set.races-1?'最終レースへ':'次のレースへ'}</button>`:`<button class="${m.ready?'on':'go'}" data-a="ready" id="rd">${m.ready?'OK済み（部屋主を待っています）':'次へ進んでOK'}</button>`}</div>
   <div class="rGrid">
   <div class="pod">${pod(1,'')}${pod(0,'st1')}${pod(2,'')}</div>
-  <section class="panel rMine"><h2 class="${me.delta>0?'up':me.delta<0?'dn':''}" style="font-size:32px">${me.delta>0?'+':''}${yen(me.delta)}枚</h2>${me.prize?`<p class="ownerWin"><b>馬主賞金　+${yen(me.prize)}枚</b>　${esc(R.find(x=>x.owner===m.id)?.name||'自分の馬')}が${o.findIndex(i=>R[i].owner===m.id)+1}着！</p>`:''}${m.coins<CFG.MIN&&!last?'<p><b>破産しました。'+(purseOn(V.set)?'自分の馬が3着以内に入ると、賞金で復帰できます。':'ここからは観戦です。')+'</b></p>':''}
-   <div class="tks">${[...m.bets].sort((a,b)=>(b.pay||0)-(a.pay||0)).map(b=>tkt(b,`<b class="sp">${b.pay?'払い戻し '+yen(b.pay):'はずれ'}</b>`)).join('')+w5tk()||'<p class="mut">このレースは見学でした</p>'}</div>
-   ${m.tip?`<p style="margin-top:12px"><b>ウワサの答え</b>　${m.tip.i+1}番は「${COND[V.cond[m.tip.i]]}」。${m.tip.ok?'本当でした':'ウソでした'}</p>`:''}
-   ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">使われたカード</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.k==='gold'?'払戻2倍':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}</section>
+  <section class="panel rMine"><div class="whoHead"><h3>買い目と収支</h3><button data-a="everyone">全員まとめて見る</button></div>
+   <div class="whoTabs">${[me,...ranked().filter(p=>p.id!==m.id)].map(p=>`<button data-a="who:${p.id}" aria-pressed="${p.id===shown.id}">${p.id===m.id?'自分':esc(p.name)}</button>`).join('')}</div>
+   ${resultSlip(shown)}
+   ${shown.id===m.id?`${m.coins<CFG.MIN&&!last?'<p><b>破産しました。'+(purseOn(V.set)?'自分の馬が3着以内に入ると、賞金で復帰できます。':'ここからは観戦です。')+'</b></p>':''}${m.tip?`<p style="margin-top:12px"><b>ウワサの答え</b>　${m.tip.i+1}番は「${COND[V.cond[m.tip.i]]}」。${m.tip.ok?'本当でした':'ウソでした'}</p>`:''}
+   ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">使われたカード</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.k==='gold'?'払戻2倍':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}`:''}</section>
   <section class="panel rRank"><h3>現在順位　／　${ruleName()}</h3><div id="rk">${rankList(true)}</div></section>
   ${vShop()}
   <section class="panel rOrder"><h3>着順と調子</h3><div class="pay" style="--n:${n}">${o.map((i,k)=>`<b>${k+1}着</b><span class="row" style="gap:6px;flex-wrap:nowrap">${num(i)}${yosoTag(yoso(R,V.odds.win)[i])}<span>${esc(R[i].name)}</span></span><span>${COND[V.cond[i]]}</span>`).join('')}</div></section>
@@ -3678,6 +3719,19 @@ const A={
     else tog(ui.col);render()},
   w5(x){const[j,i]=x.split('.').map(Number),c=ui.cols[j];ui.cols[j]=c.includes(i)?c.filter(y=>y!==i):[...c,i];render()},
   ty(k){if(ui.ty!==k){if(mk.on)ui.amt=0;clearMarket();slot=-1;ui.cols=blank();ui.ty=k;ui.multi=false;ui.col=0;ui.mode='normal'}render()},
+  all(j){
+   j=+j;if(V.me.ready||mk.on)return;const k=BT[ui.ty].k,C=ui.cols;
+   if(ui.ty!=='win5'&&k>1&&ui.mode==='normal'){ // 通常買いで「全」を使ったら、選んだ馬を残してフォーメーションにする
+    const p=C[0];ui.mode='form';ui.multi=false;slot=-1;ui.cols=blank().map((_,i)=>i>=k?[]:i===j?allOf(ui.ty,i):p[i]===undefined?[]:[p[i]]);
+    const empty=ui.cols.slice(0,k).findIndex(c=>!c.length);ui.col=empty<0?j:empty;toast('「全」を使うため、フォーメーションに切り替えました');render();return
+   }
+   if(ui.mode==='nagashi'&&ui.ty!=='win5'&&!C[0].length)toast('軸の馬も選んでください');
+   C[j]=isAll(ui,j)?[]:allOf(ui.ty,j).filter(x=>ui.ty==='waku'||ui.mode!=='nagashi'||!C[0].includes(x));
+   if(ui.mode==='form'&&k>1){const empty=C.slice(0,k).findIndex(c=>!c.length);if(empty>=0)ui.col=empty}
+   render()
+  },
+  who(id){resultWho={no:V.no,id};$('#allBets')?.close();render();$('.resultPage')?.classList.add('still');$('.whoTabs [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});if(innerWidth<1000)$('.rMine')?.scrollIntoView({block:'start'})},
+  everyone(){if(V?.phase==='result')allBetsDialog()},closeBets(){$('#allBets')?.close()},
   col(i){ui.col=+i;render()},multi(){ui.multi=!ui.multi;render()},clear(){if(mk.on){mk.picks=[];mk.only=false;render();return}slot=-1;ui.cols=blank();ui.col=0;render()},
   amt(x){const c=Math.floor(V.me.coins/Math.max(1,mk.on?mkPoints():points(ui,V.runs.length)));ui.amt=x==='all'?c:x==='half'?Math.floor(c/2):x==='0'?0:Math.min(c,ui.amt+ +x);render()},
   buy(){if(mk.on)return sendOdds();slot=-1;const m={t:'bet',ty:ui.ty,mode:ui.mode,multi:ui.multi,cols:ui.cols,amt:ui.amt};ui.cols=blank();ui.col=0;ui.amt=0;tell(m)},
@@ -4051,7 +4105,7 @@ const ways7=[
  ['ボックス','選んだ馬の組み合わせを全部買う','馬連で③⑤⑧の3頭を選ぶ。',{ty:'quin',mode:'box',cols:[[2,4,7]]},'気になる馬が3〜4頭いて、絞れないとき。'],
  ['ながし','軸の1頭と、相手を組み合わせる','馬連で軸を③、相手を⑤⑧⑨にする。',{ty:'quin',mode:'nagashi',cols:[[2],[4,7,8]]},'「この馬は来る」という1頭がいるとき。3連複・3連単は軸を2頭にもできます。'],
  ['ながし＋マルチ','軸が何着でも当たるようにする','馬単で軸を⑧、相手を③⑤にして、マルチをONにする。',{ty:'exac',mode:'nagashi',multi:true,cols:[[7],[2,4]]},'馬単・3連単だけで使えます。OFFなら軸⑧が1着のときしか当たらず、2点です。'],
- ['フォーメーション','着順ごとに候補を選ぶ','3連単で1着③、2着⑤⑧、3着⑤⑧⑨を選ぶ。',{ty:'tri',mode:'form',cols:[[2],[4,7],[4,7,8]]},'1着は固く、2・3着は広げたいとき。同じ馬が重なる組み合わせは自動で除かれます。']
+ ['フォーメーション','着順ごとに候補を選ぶ','3連単で1着③、2着⑤⑧、3着⑤⑧⑨を選ぶ。',{ty:'tri',mode:'form',cols:[[2],[4,7],[4,7,8]]},'1着は固く、2・3着は広げたいとき。同じ馬が重なる組み合わせは自動で除かれます。「全」を押すと、その列に全頭が入ります。']
 ];
 function wayCard7([name,sub,how,s,when]){
  const sel={...s,cols:[...s.cols,[],[],[],[]].slice(0,5)},L=expand(sel,demo7.n),W=winKeys(s.ty,demo7.order,demo7.n),hit=L.filter(k=>W.includes(k)),pay=hit.reduce((a,k)=>a+payout7(100,demo7.odds[s.ty][k]),0);
