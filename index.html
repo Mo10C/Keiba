@@ -156,6 +156,11 @@ dialog h2{margin-bottom:23px}.home dialog .go{width:100%;margin-top:20px;backgro
 .marker.pinned .num{outline:3px solid var(--yel)}.marker.pinned:after{content:'';position:absolute;border:7px solid transparent;border-top-color:var(--yel);left:-7px}
 #count3,#incident,#slow{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) skew(-9deg);text-align:center;color:var(--yel);font:clamp(54px,9vw,149px) "Dela Gothic One";text-shadow:0 5px #051a40,0 7px 22px #051a4066;-webkit-text-stroke:2px #051a40}
 #incident,#slow{top:17%;font:bold 17px sans-serif;color:white;background:#092449e6;padding:8px 15px;-webkit-text-stroke:0;border-left:5px solid #ffd82a;text-shadow:none;white-space:nowrap}
+#trap{position:absolute;top:9%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;width:max-content;max-width:94%;padding:10px 26px 12px;text-align:center;color:#fff;background:linear-gradient(100deg,#8d1231,#e02a3f 50%,#8d1231);border-block:4px solid #ffdc35;box-shadow:0 8px 28px #0007;animation:trapIn .28s ease-out}
+#trap[hidden]{display:none}#trap.gold{background:linear-gradient(100deg,#8a5a00,#e8a800 50%,#8a5a00);border-color:#fff3b0}#trap.gold strong{color:#fff;text-shadow:0 3px #6b4300}.goldOn{color:#9a6300}#trap small{font:800 clamp(14px,1.5vw,20px) sans-serif;overflow-wrap:anywhere}#trap strong{font:400 clamp(24px,3.5vw,50px)/1.15 "Dela Gothic One",sans-serif;color:#ffe742;text-shadow:0 3px #5c0a1f}#trap span{font:800 clamp(13px,1.4vw,19px) sans-serif}
+.trapped .screen:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px #ffdc35,inset 0 0 90px #c4132fb0;pointer-events:none}
+@keyframes trapIn{from{transform:translateX(-50%) scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){#trap{animation:none}}
 #incident:empty,#slow:empty{display:none}#slow{top:8%;font:italic 16px Barlow;letter-spacing:.09em;background:none;text-shadow:1px 1px 3px #000;border:0}
 .tvcontrol{justify-content:space-between;padding:11px 22px;border-bottom:1px solid #ffffff20}
 .tv button{font-size:14px;min-height:34px;padding:5px 15px;background:#ffffff14;color:#e6f1ff;border:none;border-radius:7px}
@@ -178,7 +183,7 @@ header .wrap{gap:6px 9px}header h1{font-size:15px}header b,.coin{font-size:12px}
 .racewrap{padding:7px}.screen{height:clamp(336px,58svh,460px)}.tvtop,.tvbottom{left:3%;right:3%}
 .trackname,#who,#channel,.liveDot{font-size:12px;padding:6px 7px}#distance{font-size:25px}#chrono{font-size:16px}
 #incident{font-size:13px;max-width:95%;white-space:normal;width:max-content}
-#slow{top:24%;font-size:13px}.tvcontrol{padding:9px;gap:4px}.tvright,.switches{gap:4px}.switches svg{display:none}
+#slow{top:24%;font-size:13px}#trap{top:15%;padding:6px 12px 8px;gap:1px}#trap strong{font-size:21px}#trap small,#trap span{font-size:12px}.tvcontrol{padding:9px;gap:4px}.tvright,.switches{gap:4px}.switches svg{display:none}
 .tv button{font-size:13px;padding:5px 9px}.tv #live{gap:6px;padding:0 10px}.marker .num{width:21px;height:21px;font-size:12px;left:-10px}
 .meta h2{font-size:22px}.tm{font-size:18px}
 }
@@ -1203,7 +1208,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 'use strict';
 /* ===== 調整する場所 ===== */
 const CFG={
-  PREFIX:'gochamaze-derby-v5-', // 部屋番号の前につく文字（ルールを変えたら数字を上げる）
+  PREFIX:'gochamaze-derby-v6-', // 部屋番号の前につく文字（ルールを変えたら数字を上げる）
   NMIN:8,NMAX:18, // 出走数（この間でランダム）
   DIST:1000,    // コースの長さ
   RETURN:.95,   // 払戻率（1で損得なし）
@@ -1252,10 +1257,9 @@ const STYLE=['逃げ','先行','差し','追込'];
 const COND=['絶不調','不調','普通','好調','絶好調'];
 /* 途中で起きること [表示, 速さの倍率, 秒数] */
 const EV={trip:['つまずいた！',.2,.8],nap:['居眠り…',.05,1.1],look:['よそ見中',.65,1.6],fire:['覚醒！',1.45,1.7],wind:['追い風！',1.25,1.8],
-  banana:['バナナですべった！',.35,.6],sleep:['ねむり薬で熟睡…',0,.6],heavy:['重りつき…',1,2],back:['逆走！？',-.35,.6],warp:['最後尾へワープ！',.8,.5],wall:['通せんぼ！',0,1]};
-/* 妨害カード  c=値段（最初のコインに対する割合） aim=相手を選ぶか */
-const CARD={banana:{n:'バナナの皮',c:.8,aim:1,d:'選んだ1体が途中ですべって転ぶ'},heavy:{n:'重り',c:1.2,aim:1,d:'選んだ1体が最初から最後まで少し遅くなる'},sleep:{n:'ねむり薬',c:1.6,aim:1,d:'選んだ1体が途中で眠って止まる'},
-  wall:{n:'通せんぼ',c:2,aim:0,d:'終盤に先頭を走っている1体を止める'},back:{n:'逆走スイッチ',c:2.5,aim:1,d:'選んだ1体が途中で逆走する'},warp:{n:'ワープ穴',c:3,aim:1,d:'選んだ1体が途中で最後尾へ飛ばされる'}};
+  warp:['最後尾へワープ！',.8,.5]};
+/* カード  c=値段（枚。最初のコインに関係なく固定） aim=相手を選ぶか */
+const CARD={warp:{n:'ワープ穴',c:10000,aim:1,d:'選んだ1体が途中で最後尾へ飛ばされる'},gold:{n:'ゴールデン馬券',c:5000,aim:0,d:'そのレースで当たった自分の馬券の払戻が2倍になる（WIN5は除く）'}};
 const LANE=[['#fff','#1d1613'],['#26211f','#fff'],['#e2342a','#fff'],['#2467d6','#fff'],['#ffd21f','#1d1613'],['#2c9a56','#fff'],['#ff8a1f','#1d1613'],['#ff8fc0','#1d1613']];
 /* 馬券の種類  k=選ぶ数 o=順番が関係するか */
 const BT={win:{n:'単勝',k:1,d:'1着を当てる'},place:{n:'複勝',k:1,d:'3着以内に入る1体'},ouen:{n:'応援',k:1,d:'同じ1体の単勝と複勝をセットで買う（2点）'},waku:{n:'枠連',k:2,d:'1・2着の枠（色）の組み合わせ'},quin:{n:'馬連',k:2,d:'1・2着の2体（順番は自由）'},
@@ -1331,11 +1335,11 @@ const volatility=[
 const modeIndex=k=>Number.isInteger(k)&&volatility[k]?k:1;
 const raceMode=set=>volatility[modeIndex(set?.chaos)];
 const chance7=m=>Math.round(m.event*100)+'%';
-const HEAVY=.013; // 重りの強さ（大きいほど遅くなる）
+
 function sim(runs,cond,course,len,r,full,sab=[],chaos=1){
  const mode=volatility[modeIndex(chaos)],luck=mode.luck;
  const C=COURSE[course],n=runs.length,dt=.2,D=C.d,p=new Float64Array(n),fin=new Float64Array(n),noise=new Float64Array(n),frames=[],evs=[];
- const heavy=new Float64Array(n);for(const s of sab)if(s.k==='heavy')heavy[s.i]=Math.min(.30,heavy[s.i]+HEAVY);
+
  const pace=Math.max(-1,Math.min(1,(r()-.5)*1.9+(runs.filter(x=>x.style===0).length-2.7)*.14));
  const spread=.22+1.85*r()**2.25;
  // レース時計を距離と走路に合わせ、実際の観戦時間は約 48〜84 秒に短縮。
@@ -1356,20 +1360,19 @@ function sim(runs,cond,course,len,r,full,sab=[],chaos=1){
   return {opening,ability,start,kick,power,fatigue,drive:r()*.3+.275,wave:gauss(r)*.026*luck};
  });
  const ev=runs.map(()=>r()<mode.event?[{k:pick(r,['trip','nap','look','fire','fire','wind']),at:.12+r()*.75,t:-1}]:[]);
- const lead=[];
- for(const s of sab){const e={k:s.k,at:s.k==='heavy'?.02:s.k==='warp'?.15+r()*.15:.35+r()*.35,t:-1,by:s.by};if(s.k==='wall')lead.push({...e,at:.66+r()*.12});else ev[s.i].push(e)}
+ for(const s of sab)if(s.k==='warp')ev[s.i].push({k:'warp',at:.30+r()*.15,t:-1,by:s.by});
  let done=0,t=0,lim=1e9,slowAt=-1;
  for(let step=0;step<620&&t<lim;step++,t=step*dt){
   if(full)frames.push(Array.from(p,x=>Math.round(x*10)));
   let ahead=0;for(let i=1;i<n;i++)if(p[i]>p[ahead])ahead=i;
   if(p[ahead]>=D-44&&slowAt<0)slowAt=t;
-  for(const e of lead)if(e.t<0&&p[ahead]>=D*e.at){e.t=t;ev[ahead].push({k:'wall',at:0,t:-1,by:e.by})}
+
   for(let i=0;i<n;i++){
    const h=horses[i],q=p[i]/D;
    noise[i]=noise[i]*.938+(r()-.5)*.014;
    const first=Math.max(0,Math.min(1,(.473-q)/.227)),attack=Math.max(0,Math.min(1,(q-h.start)/.097));
    const push=Math.max(0,1-Math.abs(q-h.drive)*6.5),stretch=Math.max(0,Math.min(1,(q-.785)/.145));
-   const effort=1+h.ability-heavy[i]+noise[i]+first*(h.opening+pace*.028)+push*h.wave+attack*h.kick+stretch*(h.power-h.fatigue);
+   const effort=1+h.ability+noise[i]+first*(h.opening+pace*.028)+push*h.wave+attack*h.kick+stretch*(h.power-h.fatigue);
    let v=base*(1+(effort-1)*tempoSpread);
    for(const e of ev[i]){
     if(e.t<0&&q>=e.at&&!fin[i]){e.t=t;if(full)evs.push({i,t:+t.toFixed(1),k:e.k,by:e.by});if(e.k==='warp')p[i]=Math.min(...p)}
@@ -1385,9 +1388,34 @@ function sim(runs,cond,course,len,r,full,sab=[],chaos=1){
  if(!full)return order;
  const f200=frames.find(f=>Math.max(...f)>=(D-200)*10),at200=1+f200.filter(v=>v>f200[order[0]]).length;
  const a=Math.max(0,slowAt),b=Math.min(fin[order[0]]+1.15,fin[order[2]]+.25),end=(frames.length-1)*dt;
- return{order,frames,evs,pace,at200,clock,distance:D,slow:[a,b],end,dur:end+b-a,fin:Array.from(fin,x=>+x.toFixed(3))};
+ const tempo=slowParts(evs,a,b);
+ return{order,frames,evs,pace,at200,clock,distance:D,slow:[a,b],tempo,end,dur:end+tempo.reduce((x,[p,q])=>x+q-p,0),fin:Array.from(fin,x=>+x.toFixed(3))};
 }
-const simT=(R,x)=>{const[a,b]=R.slow,m=a+(b-a)*2;return x<a?x:x<m?a+(x-a)/2:Math.min(R.end,b+x-m)};
+// 半分の速さで見せる区間 [開始, 終了]。妨害カードの発動直後と、ゴール前。
+function slowParts(evs,a,b){
+ const parts=[];let total=0;
+ for(const e of evs.filter(e=>e.by).sort((x,y)=>x.t-y.t)){
+  const p=Math.max(e.t-.1,parts.length?parts.at(-1)[1]:0),q=Math.min(e.t+1.2,a);
+  if(q-p<.2||total>8)continue;
+  parts.push([p,q]);total+=q-p
+ }
+ return [...parts,[a,b]]
+}
+const simT=(R,x)=>{let extra=0;for(const [p,q] of R.tempo||[R.slow]){const from=p+extra;if(x<from)break;if(x<from+(q-p)*2)return p+(x-from)/2;extra+=q-p}return Math.min(R.end,x-extra)};
+/* 妨害カードの発動を1件ずつ見せる順番表。同時に起きたら順番に映し、ゴール前には割り込まない */
+const spotCache=new WeakMap();
+function trapScenes(R){
+ let L=spotCache.get(R);if(L)return L;L=[];
+ for(const e of R.evs.filter(e=>e.by).sort((x,y)=>x.t-y.t)){
+  const prev=L.at(-1),from=Math.max(e.t-.45,prev?prev.from+1.7:0),say=Math.max(e.t,from);
+  if(from>e.t+5||say>R.slow[0]-.8)continue;
+  if(prev)prev.to=Math.min(prev.to,from);
+  L.push({...e,from,say,to:Math.min(say+2.6,R.slow[0])})
+ }
+ spotCache.set(R,L);return L
+}
+const trapNow=(R,t)=>trapScenes(R).find(e=>t>=e.from&&t<e.to);
+const trapLine={warp:'最後尾へ飛ばされた！'};
 /* 1〜3着の全組み合わせの確率を出し、そこから全種類のオッズを計算する */
 function makeOdds(runs,course,len,mult,M=2800,chaos=1){
   const n=runs.length,r=rng(seed()),W=Array(n).fill(0),T=new Float64Array(n*n*n),K=500,F=runs.map((_,i)=>frameOf(i,n));
@@ -1426,18 +1454,18 @@ const betDesc=(ty,n)=>ty==='place'&&placeTop(n)===2?'2着以内に入る1体（7
 function winKeys(ty,o,n){if(!onSale(ty,n))return[];const[a,b,c]=o,K=(...x)=>keyOf(ty,x);return ty==='win'?[K(a)]:ty==='place'?o.slice(0,placeTop(n)).map(x=>K(x)):ty==='waku'?[K(frameOf(a,n),frameOf(b,n))]:ty==='quin'||ty==='exac'?[K(a,b)]:ty==='wide'?[K(a,b),K(a,c),K(b,c)]:[K(a,b,c)]}
 // 通常券のオッズは小数1桁。整数で乗算してから端数を切り捨てる。
 const payout7=(stake,odds)=>Math.floor(stake*Math.round(odds*10)/10);
-function settle(b,o,n,odds,p){const have=new Set(expand(b,n));let g=0;for(const t of b.ty==='ouen'?['win','place']:[b.ty])for(const k of winKeys(t,o,n))if(have.has(k)){const pay=payout7(b.amt,odds[t][k]);g+=pay;if(p)p.shot=Math.max(p.shot||0,pay)}return g}
+function settle(b,o,n,odds,p){const mul=p?.gold?2:1,have=new Set(expand(b,n));let g=0;for(const t of b.ty==='ouen'?['win','place']:[b.ty])for(const k of winKeys(t,o,n))if(have.has(k)){const pay=payout7(b.amt,odds[t][k]*mul);g+=pay;if(p)p.shot=Math.max(p.shot||0,pay)}return g}
 const w5od=(cols1,w5)=>Math.min(100000,Math.max(1.1,cols1.reduce((a,x,i)=>a*w5[i].win[x]/CFG.RETURN,CFG.RETURN)));
 
 /* ===== 進行役（部屋主のブラウザで動く） ===== */
 let S=null,conns={},peer=null,hostTick=null,solo=false;
 let HOST='host';
-const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,on:true,seen:Date.now(),tip:null});
+const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,on:true,seen:Date.now(),tip:null});
 function newRoom(code,name,set){S={code,set,gid:seed(),phase:'lobby',no:0,players:[],end:0,sab:[],w5:null,winners:{}};S.players.push(newPlayer(HOST,name))}
 function clean(s){return String(s||'').replace(/\s+/g,' ').trim().slice(0,12)||'ななし'}
 function uniq(name){let n=name,i=2;while(S.players.some(p=>p.name===n))n=name.slice(0,10)+i++;return n}
 function addCpu(){const a=['CPUまめ','CPUたわし','CPUごま','CPUもなか','CPUだるま','CPUつくし','CPUきなこ','CPUわらび'].find(n=>!S.players.some(p=>p.name===n));if(a){S.players.push(newPlayer('cpu'+seed(),a,true));push()}}
-const price=(k,set)=>Math.max(100,Math.round(set.coins*CARD[k].c/100)*100);
+const price=k=>CARD[k].c;
 const mayUse=p=>p.used===0; // 使用回数は 1ゲーム（または1レース）に1枚
 const broke=p=>p.coins<CFG.MIN;
 function makeField(){
@@ -1459,7 +1487,7 @@ function setupRace(){
   S.runs=f.runs;S.course=f.course;S.len=f.len;S.sab=[];
   S.cond=S.runs.map(()=>Math.floor(Math.random()*5));if(S.cond.every(c=>c===2))S.cond[0]=4;
   S.odds=makeOdds(S.runs,S.course,LEN[S.len].s,S.mult,2800,S.set.chaos);S.race=null;
-  for(const p of S.players){p.bets=[];p.ready=false;p.delta=0;if(S.set.rule==='race')p.used=0;giveTip(p)}
+  for(const p of S.players){p.bets=[];p.ready=false;p.delta=0;p.gold=false;if(S.set.rule==='race')p.used=0;giveTip(p)}
   S.phase='bet';S.end=Date.now()+S.set.time*1000;
   for(const p of S.players)if(p.cpu)cpuBet(p);
   push();
@@ -1491,12 +1519,12 @@ function buyCard(p,k){
   if(S.phase!=='result'||S.no>=S.set.races)return'カードはレースの合間に買えます';
   if(!Object.hasOwn(CARD,k))return'そのカードはありません';if(p.card)return'持てるカードは1枚までです';
   if(S.set.rule==='game'&&p.used)return'このゲームではもう使いました';
-  const c=price(k,S.set);if(c>p.coins)return'コインが足りません';p.coins-=c;p.card=k;return'';
+  const c=price(k);if(c>p.coins)return'コインが足りません';p.coins-=c;p.card=k;return'';
 }
 function useCard(p,i){
   if(S.phase!=='bet'||p.ready&&!p.cpu)return'いまは使えません';if(!p.card)return'カードを持っていません';if(!mayUse(p))return'もう使えません';
   const t=CARD[p.card].aim;if(t&&!(Number.isInteger(i)&&i>=0&&i<S.runs.length))return'相手を選んでください';
-  S.sab.push({by:p.name,k:p.card,i:t?i:null});p.card=null;p.used++;return'';
+  if(p.card==='gold')p.gold=true;S.sab.push({by:p.name,k:p.card,i:t?i:null});p.card=null;p.used++;return'';
 }
 const isReady=p=>p.ready||broke(p)&&!p.bets.length&&!p.card;
 function act(id,m){
@@ -1511,7 +1539,7 @@ function act(id,m){
   if(S.phase==='bet'&&S.players.filter(x=>x.on||x.cpu).every(isReady))S.end=Math.min(S.end,Date.now()+1500);
   push();
 }
-function startRace(){S.race=sim(S.runs,S.cond,S.course,LEN[S.len].s,rng(seed()),true,S.sab,S.set.chaos);S.phase='race';S.t0=Date.now()+PRE_ROLL;S.end=S.t0+S.race.dur*1000+700;push()}
+function startRace(){S.race=sim(S.runs,S.cond,S.course,LEN[S.len].s,rng(seed()),true,S.sab,S.set.chaos);S.race.gold=S.sab.filter(x=>x.k==='gold').map(x=>x.by);S.phase='race';S.t0=Date.now()+PRE_ROLL;S.end=S.t0+S.race.dur*1000+700;push()}
 function showResult(){
   const o=S.race.order,n=S.runs.length,from=S.set.races-4,last=S.no>=S.set.races;S.winners[S.no]=o[0];
   for(const p of S.players){let g=0,b=0;for(const x of p.bets){b+=x.cost;x.pay=settle(x,o,n,S.odds,p);g+=x.pay}
@@ -1521,12 +1549,12 @@ function showResult(){
     const profit=p.delta+(S.no===from?w5Cost:0)-(last?w5Cost:0);
     p.best=Math.max(p.best,profit);p.gain=p.best;p.hits=(p.hits||0)+(g>0?1:0);p.ready=p.cpu;}
   S.phase='result';
-  if(!last)for(const p of S.players)if(p.cpu&&!p.card&&Math.random()<.35){const k=pick(Math.random,Object.keys(CARD));if(price(k,S.set)*4<p.coins)buyCard(p,k)}
+  if(!last)for(const p of S.players)if(p.cpu&&!p.card&&Math.random()<.35){const k=pick(Math.random,Object.keys(CARD));if(price(k)*1.5<p.coins)buyCard(p,k)}
   push();
 }
 const allBroke=()=>S.players.every(p=>broke(p)&&!(S.w5&&p.w5.length));
 function next(){if(S.no>=S.set.races||allBroke()){S.phase='final';push()}else{const b=$('#nx');if(b){b.disabled=true;b.textContent='準備中…'}prepareField()}}
-function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,ready:false,delta:0,best:0,gain:0,shot:0,hits:0});push()}
+function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0});push()}
 /* 出走表とオッズは大きいので、1レースに1回だけ送る */
 const cardKey=()=>S.gid+':'+S.no;
 const cardFor=()=>({t:'card',key:cardKey(),runs:S.runs,odds:S.odds,course:S.course,len:S.len,mult:S.mult,w5:S.w5});
@@ -1534,12 +1562,12 @@ function viewFor(p){
   const open=S.phase!=='bet',now=Date.now();
   return{t:'view',owner:S.owner,code:S.code,phase:S.phase,no:S.no,set:S.set,ck:cardKey(),left:S.end-now,since:now-S.t0,
     race:S.phase==='race'?S.race:S.phase==='result'?{order:S.race.order,fin:S.race.fin,at200:S.race.at200,clock:S.race.clock}:null,cond:S.phase==='result'?S.cond:null,
-    sabN:S.sab.length,sab:S.phase==='result'?S.sab:null,winners:S.winners,allBroke:S.phase==='result'&&allBroke(),
+    sabN:S.sab.filter(x=>x.k==='warp').length,sab:S.phase==='result'?S.sab:null,winners:S.winners,allBroke:S.phase==='result'&&allBroke(),
     players:S.players.map(x=>({id:x.id,name:x.name,horse:x.horse,rider:x.rider,cpu:x.cpu,on:x.on||x.cpu,ready:x.ready,coins:S.phase==='bet'&&x!==p?x.coins+[...x.bets,...(S.no===S.set.races-4?x.w5:[])].reduce((a,b)=>a+b.cost,0):x.coins,delta:x.delta,best:x.best,shot:x.shot||0,gain:x.gain??x.best,hits:x.hits||0,bets:open?x.bets:[],w5:open?x.w5:[]})),
-    me:{id:p.id,coins:p.coins,bets:p.bets,w5:p.w5,card:p.card,used:p.used,ready:p.ready,tip:p.tip&&{i:p.tip.i,good:p.tip.good,ok:S.phase==='result'?p.tip.ok:undefined}}};
+    me:{id:p.id,coins:p.coins,bets:p.bets,w5:p.w5,card:p.card,used:p.used,gold:!!p.gold,ready:p.ready,tip:p.tip&&{i:p.tip.i,good:p.tip.good,ok:S.phase==='result'?p.tip.ok:undefined}}};
 }
 function send(id,m){const c=conns[id];if(c&&c.open)try{c.send(JSON.stringify(m))}catch(e){}}
-function push(){if(!solo)store.set('gd_room5',{at:Date.now(),S});for(const p of S.players){if(p.cpu)continue;if(p.id===HOST){if(S.no)CARD_NOW=cardFor();onView(viewFor(p))}else{const c=conns[p.id];if(S.no&&c&&c.open&&c.ck!==cardKey()){c.ck=cardKey();send(p.id,cardFor())}send(p.id,viewFor(p))}}}
+function push(){if(!solo)store.set('gd_room6',{at:Date.now(),S});for(const p of S.players){if(p.cpu)continue;if(p.id===HOST){if(S.no)CARD_NOW=cardFor();onView(viewFor(p))}else{const c=conns[p.id];if(S.no&&c&&c.open&&c.ck!==cardKey()){c.ck=cardKey();send(p.id,cardFor())}send(p.id,viewFor(p))}}}
 function startTick(){clearInterval(hostTick);hostTick=setInterval(()=>{
   const now=Date.now();if(S.phase==='bet'&&now>=S.end)startRace();else if(S.phase==='race'&&now>=S.end)showResult();
   let ch=false;for(const p of S.players)if(p.id!==HOST&&!p.cpu){const on=!!conns[p.id]?.open&&now-p.seen<15000;if(on!==p.on){p.on=on;ch=true}}
@@ -1624,7 +1652,7 @@ function stopNetwork(delay=0){
  if(old){if(delay)setTimeout(()=>old.destroy(),delay);else old.destroy()}
 }
 function leaveRoom(msg,delay=0){
- if(isHost&&!solo)store.del('gd_room5');
+ if(isHost&&!solo)store.del('gd_room6');
  stopNetwork(delay);joinInfo=null;transfer=null;S=null;V=null;key='';CARD_NOW=waitV=null;isHost=solo=false;ui.busy=false;ui.msg=msg;ui.join='';HOST='host';mk.on=false;clearMarket(true);
  $('#fieldbook')?.close();$('#management')?.remove();$('#lobbySettings')?.remove();$('#roster')?.remove();$('#handoff')?.remove();$('#forming')?.remove();render();scrollTo(0,0)
 }
@@ -1705,7 +1733,7 @@ async function receiveTransfer(m,c){
 function finishTransfer(){
  clearTimeout(transferTimer);
  for(const id of Object.keys(conns))if(id!==transfer.id)send(id,{t:'redirect'});
- if(store.get('gd_room5')?.S?.owner===HOST)store.del('gd_room5');
+ if(store.get('gd_room6')?.S?.owner===HOST)store.del('gd_room6');
  const old=peer;peer=null;conns={};isHost=false;S=null;transfer=null;
  $('#handoff')?.remove();$('#management')?.remove();render();
  setTimeout(()=>old.destroy(),1200);
@@ -1790,7 +1818,7 @@ function formatLobby(){
  '<p class="f6tip">'+(s.minH===s.maxH?'全レース '+s.minH+'頭固定':'最少と最多を同じにすると頭数を固定できます。')+(s.minH<8?'<br>7頭以下は複勝が2着まで。4頭以下は複勝・応援、3頭はワイド・3連複も発売されません。':'')+'</p>'+
  intensity7(s)+'<h3>1位の条件</h3><div class="f6choices">'+Object.entries(championships).map(([key,[label,desc]],i)=>'<button '+(isHost?'data-a="goal:'+key+'"':'disabled')+' aria-pressed="'+(key===chosen)+'"><b><i>'+(key===chosen?'✓':'')+'</i>'+label+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
  '<p class="f6tip">同点の場合は同順位です。'+(s.races>=5?'WIN5は最終レースで精算します。':'5レース以上でWIN5が登場します。')+'</p>'+
- '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ 妨害は1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
+ '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ カードは1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
 }
 function saveRoomSettings(next){
  if(!isHost||S?.phase!=='lobby'||transfer||$('#forming'))return;
@@ -1835,7 +1863,7 @@ const icon=(k,size=21)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="'+si
 })[k]+'"/></svg>';
 const mark='<i class="checker"></i>';
 function vTop(){
- const sv=store.get('gd_room5'),ok=sv&&sv.S&&Date.now()-sv.at<3*36e5,dis=ui.busy?'disabled':'';
+ const sv=store.get('gd_room6'),ok=sv&&sv.S&&Date.now()-sv.at<3*36e5,dis=ui.busy?'disabled':'';
  return `<main class="home"><div class="hero"><canvas id="hero" aria-hidden="true"></canvas></div>
  <nav class="toolrow"><div class="brand">${mark} DERBY <em>PANIC!</em></div><div class="toolbtn">
  <button data-a="mute" aria-label="音の切り替え" title="音を切り替える">${icon(mute?'muted':'sound')}</button><button class="horseman" data-a="roster">出走馬管理</button><button data-a="settings">${icon('settings',18)}初期設定</button></div></nav>
@@ -1855,7 +1883,7 @@ function vTop(){
  </div></div>
  <div class="homeLinks7"><button class="help7" data-a="guide7" ${dis}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>遊び方</button><button class="demo" data-a="demo" ${dis}>${icon('camera',19)} デモレースを見る</button></div>
  <dialog id="settings"><button class="cross" data-a="cancel" aria-label="閉じる">${icon('x')}</button><h2>主催時の初期設定</h2><p class="lobbyNote">ロビーでゲーム設定と1位の条件を変更できます。</p>
- <div class="optiongrid"><label>レース数（1〜99）<input id="s1" type="number" inputmode="numeric" min="1" max="99" value="${ui.set.races}" data-set="races"></label>${opt('sChaos','レースの荒れやすさ','chaos',volatility.map((m,j)=>[j,m.name]))}${timePicker7(ui.set,'homeVote')}${opt('s3','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}${opt('s4','最終レース','dbl',[['true','配当2倍'],['false','通常']])}${opt('s5','妨害カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}${courseSettings(ui.set)}${rangeInputs(ui.set)}</div>
+ <div class="optiongrid"><label>レース数（1〜99）<input id="s1" type="number" inputmode="numeric" min="1" max="99" value="${ui.set.races}" data-set="races"></label>${opt('sChaos','レースの荒れやすさ','chaos',volatility.map((m,j)=>[j,m.name]))}${timePicker7(ui.set,'homeVote')}${opt('s3','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}${opt('s4','最終レース','dbl',[['true','配当2倍'],['false','通常']])}${opt('s5','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}${courseSettings(ui.set)}${rangeInputs(ui.set)}</div>
  <button data-a="cancel" class="go">決定</button></dialog>
 </main>`
 }
@@ -1871,12 +1899,13 @@ function vLobby(){const n=V.players.length;return`<main class="wrap lobbyPage"><
 function oddsText(L){const O=V.odds,ty=ui.ty;if(ty==='ouen')return L.length===1?`単${O.win[L[0]]}・複${O.place[L[0]]}倍`:'';const a=L.map(k=>O[ty][k]);const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?lo+'倍':`${lo}〜${hi}倍`}
 function best(b){ // いちばん高く当たったときの払い戻し
   if(b.ty==='win5')return b.cols.every(c=>c.length)?Math.floor(b.amt*w5od(b.cols.map((c,i)=>c.reduce((a,x)=>V.w5[i].win[x]>V.w5[i].win[a]?x:a)),V.w5)):0;
-  return Math.max(0,...expand(b,V.runs.length).map(k=>b.ty==='ouen'?payout7(b.amt,V.odds.win[k])+payout7(b.amt,V.odds.place[k]):payout7(b.amt,V.odds[b.ty][k])))}
+  const mul=V.me.gold?2:1;
+  return Math.max(0,...expand(b,V.runs.length).map(k=>b.ty==='ouen'?payout7(b.amt,V.odds.win[k]*mul)+payout7(b.amt,V.odds.place[k]*mul):payout7(b.amt,V.odds[b.ty][k]*mul)))}
 function vCard(){const m=V.me,c=m.card&&CARD[m.card],rule=V.set.rule==='race'?'1レース':'1ゲーム';
-  const n=V.sabN?`<b class="dn">このレースには妨害カードが${V.sabN}枚仕掛けられています</b>`:'';
+  const n=(V.sabN?`<b class="dn">このレースには妨害カード「ワープ穴」が${V.sabN}枚仕掛けられています</b>`:'')+(m.gold?'<b class="goldOn">ゴールデン馬券を使用中　このレースの払戻が2倍（WIN5は除く）</b>':'');
   if(!c)return n?`<div class="cardbox">${n}</div>`:'';
-  return`<div class="cardbox">${n}<div><b>手持ちの妨害カード：${c.n}</b>　<span class="mut">${c.d}（使えるのは${rule}に1枚）</span></div>${m.ready||m.used?'':`${c.aim?`<div class="aim">${V.runs.map((_,i)=>`<button data-a="aim:${i}" id="ai${i}" class="${ui.aim===i?'on':''}" aria-label="${i+1}番">${num(i)}</button>`).join('')}</div>`:''}
-  <button class="go" data-a="use" id="us" ${c.aim&&ui.aim===null?'disabled':''}>${c.aim?ui.aim===null?'仕掛ける相手を選ぶ':(ui.aim+1)+'番に仕掛ける':'仕掛ける'}</button>`}</div>`}
+  return`<div class="cardbox">${n}<div><b>手持ちのカード：${c.n}</b>　<span class="mut">${c.d.replace('体','頭')}（使えるのは${rule}に1枚）</span></div>${m.ready||m.used?'':`${c.aim?`<div class="aim">${V.runs.map((_,i)=>`<button data-a="aim:${i}" id="ai${i}" class="${ui.aim===i?'on':''}" aria-label="${i+1}番">${num(i)}</button>`).join('')}</div>`:''}
+  <button class="go" data-a="use" id="us" ${c.aim&&ui.aim===null?'disabled':''}>${!c.aim?'このレースで使う':ui.aim===null?'仕掛ける相手を選ぶ':(ui.aim+1)+'番に仕掛ける'}</button>`}</div>`}
 function vW5(){return`<p style="margin-bottom:12px"><b>WIN5</b>　最後の5レースの1着を予想します。各レースから1体以上選んでください。買えるのは今だけです。</p>${V.w5.map((f,j)=>`<section class="w5r"><b>第${V.no+j}レース　${COURSE[f.course].n}　${COURSE[f.course].state}</b><div class="w5g">${f.runs.map((R,i)=>`<button data-a="w5:${j}.${i}" id="w${j}x${i}" class="${ui.cols[j].includes(i)?'on':''}" aria-pressed="${ui.cols[j].includes(i)}">${num(i,f.runs.length)}${pic(R)}<span>${esc(R.name)}<br><small>${esc(R.jockey||"")}</small><br><b>${f.win[i]}倍</b></span></button>`).join('')}</div></section>`).join('')}`}
 /* オッズ買い。買い目は通常馬券として個別に保存し、全件の検証後に残高を更新。 */
 function placeOdds(p,m){
@@ -1914,7 +1943,7 @@ function mkRate(key){
 }
 function mkPayout(key){
  const a=ui.amt||CFG.MIN;
- return (ui.ty==='win5'?Math.floor(a*mkRate(key)):payout7(a,mkRate(key)))+(ui.ty==='ouen'?payout7(a,V.odds.place[key]):0)
+ return (ui.ty==='win5'?Math.floor(a*mkRate(key)):payout7(a,mkRate(key)*(V.me.gold?2:1)))+(ui.ty==='ouen'?payout7(a,V.odds.place[key]*(V.me.gold?2:1)):0)
 }
 function mkMultiplier(k){
  const a=mkRate(k);
@@ -2286,8 +2315,8 @@ function raceBets(){
 }
 function vRace(){return `<main class="wrap racewrap">${television()}${demo?'':raceBets()}</main>`}
 function vShop(){const m=V.me,rule=V.set.rule==='race'?'1レース':'1ゲーム';if(V.no>=V.set.races||V.allBroke)return'';
-  const no=m.card?`「${CARD[m.card].n}」を持っています。次の賭け時間に仕掛けられます。`:V.set.rule==='game'&&m.used?'このゲームではもう使いました。':'';
-  return`<section class="panel" style="margin-top:16px"><h3>妨害カードの店</h3><p class="mut">持てるのは1枚、使えるのは${rule}に1枚。だれが何を買ったかは、使うまで秘密です。</p>${no?`<p style="margin-top:8px"><b>${no}</b></p>`:`<div class="shop">${Object.entries(CARD).map(([k,c])=>{const p=price(k,V.set);return`<button data-a="shop:${k}" id="sh${k}" ${p>m.coins?'disabled':''}><span>${c.n}</span><small>${c.d}</small><span class="p">${yen(p)}枚で買う</span></button>`}).join('')}</div>`}</section>`}
+  const no=m.card?`「${CARD[m.card].n}」を持っています。次のレース以降の投票時間に使えます。`:V.set.rule==='game'&&m.used?'このゲームではもう使いました。':'';
+  return`<section class="panel" style="margin-top:16px"><h3>カードの店</h3><p class="mut">持てるのは1枚、使えるのは${rule}に1枚。だれが何を買ったかは、使うまで秘密です。</p>${no?`<p style="margin-top:8px"><b>${no}</b></p>`:`<div class="shop">${Object.entries(CARD).map(([k,c])=>{const p=price(k);return`<button data-a="shop:${k}" id="sh${k}" ${p>m.coins?'disabled':''}><span>${c.n}</span><small>${c.d}</small><span class="p">${yen(p)}枚で買う</span></button>`}).join('')}</div>`}</section>`}
 function vResult(){
   const o=V.race.order,m=V.me,me=V.players.find(p=>p.id===m.id),R=V.runs,n=R.length;
   const pod=(i,c)=>`<div>${pic(R[o[i]])}<div class="bx ${c}"><span class="big">${i+1}着</span><br>${num(o[i])}<br>${esc(R[o[i]].name)}<br><small>${STYLE[R[o[i]].style]} ／ ${esc(R[o[i]].jockey||"おまかせ")}</small></div></div>`;
@@ -2298,7 +2327,7 @@ function vResult(){
   <div class="two"><section class="panel"><h2 class="${me.delta>0?'up':me.delta<0?'dn':''}" style="font-size:32px">${me.delta>0?'+':''}${yen(me.delta)}枚</h2>${m.coins<CFG.MIN&&!last?'<p><b>破産しました。ここからは観戦です。</b></p>':''}
    <div class="tks">${m.bets.map(b=>tkt(b,`<b class="sp">${b.pay?'払い戻し '+yen(b.pay):'はずれ'}</b>`)).join('')+w5tk()||'<p class="mut">このレースは見学でした</p>'}</div>
    ${m.tip?`<p style="margin-top:12px"><b>ウワサの答え</b>　${m.tip.i+1}番は「${COND[V.cond[m.tip.i]]}」。${m.tip.ok?'本当でした':'ウソでした'}</p>`:''}
-   ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">仕掛けた犯人</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.i===null?'終盤の先頭':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}</section>
+   ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">使われたカード</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.k==='gold'?'払戻2倍':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}</section>
   <section class="panel"><h3>現在順位　／　${ruleName()}</h3><div id="rk">${rankList(true)}</div><div class="ppl" id="ppl">${people()}</div><div style="margin-top:16px;display:grid;gap:8px">${isHost?`<button class="go" data-a="next" id="nx">${last||V.allBroke?'最終結果を見る':V.no===V.set.races-1?'最終レースへ':'次のレースへ'}</button>`:`<button class="${m.ready?'on':'go'}" data-a="ready" id="rd">${m.ready?'OK済み（部屋主を待っています）':'次へ進んでOK'}</button>`}</div></section></div>
   ${vShop()}
   <div class="two"><section class="panel"><h3>配当</h3><div class="pay">${pays}${w5}</div></section><section class="panel"><h3>着順と調子</h3><div class="pay">${o.map((i,k)=>`<b>${k+1}着</b><span class="row" style="gap:6px;flex-wrap:nowrap">${num(i)}<span>${esc(R[i].name)}</span></span><span>${COND[V.cond[i]]}</span>`).join('')}</div></section></div></main>`}
@@ -2324,7 +2353,7 @@ let sbN=0,lastLive='',lastCount=9,lastGal=0;
 function drawRace(cv){
   const[c,W,H]=fit(cv),R=V.race,real=(Date.now()-raceT0)/1000,t=real<0?0:simT(R,real),D=R.distance||CFG.DIST,n=V.runs.length;
   const f=Math.min(R.frames.length-1,Math.floor(t/.2)),g=Math.min(R.frames.length-1,f+1),u=t/.2-f,pos=V.runs.map((_,i)=>(R.frames[f][i]+(R.frames[g][i]-R.frames[f][i])*Math.min(1,u))/10);
-  const span=W<520?130:Math.min(260,W/3.6),ppu=W/span,lead=Math.max(...pos),cam=Math.max(-span*.3,Math.min(lead-span*.72,D-span*.72)),top=Math.max(96,H*.27),gap=(H-top-26)/n,sc=Math.min(.72,gap/38);
+  const span=W<520?130:Math.min(260,W/3.6),ppu=W/span,trap=real>0?trapNow(R,t):null,lead=trap?pos[trap.i]+span*.2:Math.max(...pos),cam=Math.max(-span*.3,Math.min(lead-span*.72,D-span*.72)),top=Math.max(96,H*.27),gap=(H-top-26)/n,sc=Math.min(.72,gap/38);
   scene(c,W,H,COURSE[V.course],cam+1000,top,ppu);
   const X=p=>(p-cam)*ppu;
   for(let m=0;m<D;m+=200){const x=X(m);if(x>-20&&x<W+20){c.fillStyle='#fff9';c.fillRect(x-2,top,4,H-top)}}
@@ -2340,7 +2369,7 @@ function drawRace(cv){
   // 全体図
   const a=22,b=W-22;c.fillStyle='#fffd';c.strokeStyle='#1d1613';c.lineWidth=2;c.beginPath();c.roundRect(8,8,W-16,30,8);c.fill();c.stroke();c.beginPath();c.moveTo(a,23);c.lineTo(b,23);c.stroke();
   for(const i of[...rk].reverse()){const x=a+(b-a)*Math.min(1,pos[i]/D);c.beginPath();c.arc(x,23,9,0,7);c.fillStyle=lane(i)[0];c.fill();c.stroke();c.fillStyle=lane(i)[1];c.font='800 12px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,24)}
-  const sb=R.evs.filter(e=>e.by&&t>=e.t&&t<e.t+2.4);sb.slice(-3).forEach((e,j)=>tag(c,`${e.by}の「${CARD[e.k].n}」が${e.i+1}番に！`,W/2,58+j*28,'#ffd21f','#1d1613',W<520?14:18));
+  const sb=R.evs.filter(e=>e.by&&t>=e.t&&t<e.t+2.4);showTrap(trap&&t>=trap.say?trap:null);
   if(sb.length>sbN)tune([220,165,110],.09);sbN=sb.length;
   if(real<0){const k=Math.ceil(-real);c.font=`${Math.min(120,W*.24)}px "Dela Gothic One",sans-serif`;c.textAlign='center';c.textBaseline='middle';const s=k>3?'位置について':String(k);if(k>3)c.font=`${Math.min(60,W*.12)}px "Dela Gothic One",sans-serif`;c.lineWidth=12;c.strokeStyle='#1d1613';c.strokeText(s,W/2,H*.55);c.fillStyle='#ffd21f';c.fillText(s,W/2,H*.55);if(k!==lastCount&&k<=3)beep(440,.15)}
   if(real>=0&&lastCount===1)beep(880,.5);lastCount=real<0?Math.ceil(-real):0;
@@ -2755,7 +2784,8 @@ function createStudio(){
     lens(a,3.4+.39*sin(t),2.6,near*(ratio<1.45?9.2:8.4),.04,1.5,z(follow),ratio<1.4?45:37,-.025*near)
    }
   }else{
-   let {t,real,pos,speed,rk,events}=data;
+   let {t,real,pos,speed,rk,events,trap}=data;
+   if(calm)trap=null;
    const lead=rk[0],front=Math.max(...pos),D=V.race.distance||CFG.DIST,q=front/D,selected=watched>=0&&watched<n,focus=selected?watched:lead;
    const rails=pos.map((v,i)=>hand*(i-(n-1)*.5)*mix(Math.min(1.69,23.2/(n-1)),Math.min(1.315,21.8/(n-1)),clamp(q*5))+.085*sin(.6*t+i));
    const at=i=>F+scaleM*(pos[i]-D)-1.96,frontX=at(lead);
@@ -2765,7 +2795,7 @@ function createStudio(){
    const cuts=[0,.058,.15,.24,.336,.43,.517,.606,.70,.78,.854,.924,1-40/D,1.011];
    const onBend=lapPos(frontX)%(loopLength*.5)>L;
    data.stage=q>=1?'ゴール':q>1-40/D?'ゴール判定':q>=lastStraight?(D-front<200?'ラスト200m':'最後の直線'):onBend?(D-front<trackC.straight+pi*R/scaleM?'最終コーナー':'コーナー'):lapPos(frontX)>loopLength*.5?'向こう正面':'スタンド前';
-   cut=camMode?-camMode:cuts.findLastIndex(a=>q>=a);
+   cut=trap?-9:camMode?-camMode:cuts.findLastIndex(a=>q>=a);
    const switchShot=lastCut!==cut;
    if(switchShot||Math.abs(lastAim-z)>6){lastAim=z;side=z>3?-1:1}
    if(switchShot){
@@ -2823,6 +2853,13 @@ function createStudio(){
     lens(F,0,9.4,29,clamp(frontX-F+1,-16,1.5),.94,0,34*zoom)
    }
    if(cut===13)lens(x,7.6,2.12,clamp(c+(c>0?-4:4),-11,11),0,1.49,c,(35+clamp(q-1)*60)*zoom);
+   if(cut===-9){
+    // 妨害を受けた馬を、外側のななめ前から寄って映す
+    const tz=rails[trap.i],into=clamp((t-trap.from)/1.3);
+    let away=tz>=0?1:-1;if(Math.abs(tz)>7.5)away=-away;
+    lens(at(trap.i),6.9-1.5*into,3.6-.5*into,clamp(tz+away*(9-1.2*into),-12.4,12.4),-.1,2.35,tz,(37-3*into)*Math.min(zoom,1.6),-.03*away);
+    data.feature=trap.i
+   }
    if(cut===-1)lens(x,4.3,selected?5.63:4.28,clamp(c+side*9,-12.1,12.1),-.25,1.47,c,32.2*zoom);
    if(cut===-2)groupShot(n,30,-2,17,47);
    if(cut===-3)lens(x,-7.65,4.21+h1,clamp(c+3,-11,11),1.64,1.22,c,46*Math.sqrt(zoom),0);
@@ -2872,28 +2909,43 @@ function createStudio(){
  };
  return render3D
 }
+function showTrap(e){
+ const el=$('#trap');if(!el)return;
+ // 発走前（ファンファーレ中）に、ゴールデン馬券を使った人を発表
+ const wait=Date.now()-raceT0,names=V.race.gold||[],golden=!e&&names.length&&wait>-5700&&wait<-3050;
+ const id=golden?'gold':e?e.i+e.k+e.t:'';if(el.dataset.id===id)return;
+ el.dataset.id=id;el.hidden=!e&&!golden;el.classList.toggle('gold',!!golden);el.textContent='';
+ $('#tele')?.classList.toggle('trapped',!!e);
+ if(!e&&!golden)return;
+ const add=(tag,text)=>{const x=document.createElement(tag);x.textContent=text;el.append(x)};
+ if(golden){add('small',names.length>4?names.slice(0,3).join('・')+' ほか'+(names.length-3)+'人 の':names.join('・')+' の');add('strong','ゴールデン馬券 が発動！');add('span','このレースの払戻が2倍！');return}
+ add('small',e.by+' の');add('strong',CARD[e.k].n+' が発動！');add('span',(e.i+1)+'番 '+V.runs[e.i].name+'　'+trapLine[e.k])
+}
 function overlay(data,anchors,cut,w,h){
  const {real,rk,events,t,pos}=data,lead=rk[0],small=w<640;
  let R=V.race,D=R.distance||CFG.DIST,finished=pos[lead]>=D;
  const put=(q,s)=>{let a=$(q);if(a.textContent!==s)a.textContent=s};
  put('#distance',finished?'FINISH':Math.ceil(D-pos[lead])+' m');
- put('#channel',camMode?cameraNames[camMode]:cut<2?shots[cut]:data.stage);put('#chrono',showTime(Math.min(t,R.fin[R.order[0]])*(R.clock||1)));
+ put('#channel',data.trap&&!calm?'妨害発動':camMode?cameraNames[camMode]:cut<2?shots[cut]:data.stage);put('#chrono',showTime(Math.min(t,R.fin[R.order[0]])*(R.clock||1)));
  $('#progress').style.width=100*clamp(Math.max(...pos)/D)+'%';
  let event=R.evs.findLast(e=>t>=e.t&&t<e.t+2.25);
- const target=watched<0?(data.feature??lead):watched;
+ const trap=data.trap,shown=trap&&t>=trap.say?trap:null;
+ if(shown)event=null;
+ const target=trap&&!calm?trap.i:watched<0?(data.feature??lead):watched;
  const horse=V.runs[target],past=R.frames[Math.max(0,Math.floor(t*5)-15)],gain=past.filter(v=>v>past[target]).length-rk.indexOf(target);
  const label=target===lead?(finished?'1着':'先頭'):(rk.indexOf(target)+1)+'位';
  put('#who', label+'　'+(target+1)+'番 '+horse.name+(small?'':'　'+STYLE[horse.style]+' / '+(horse.jockey||''))+(gain>0&&!finished?' ↑'+gain:''));
  put('#pace',finished?'':real<0?raceMode(V.set).name:R.pace>.36?'ハイペース':R.pace<-.36?'スローペース':'平均ペース');
  put('#incident',event?(event.by?event.by+'の「'+CARD[event.k].n+'」 → ':'')+(event.i+1)+'番 '+EV[event.k][0]:'');
+ showTrap(shown);
  let count=real<0?Math.ceil(-real):0;
- put('#count3',count>3?'READY':count?String(count):real<.64?'GO!':'');
+ put('#count3',count>3?($('#trap')?.hidden===false?'':'READY'):count?String(count):real<.64?'GO!':'');
  if(count!==lastCount&&count<=3)beep(count?440:880,count?.15:.5);lastCount=count;
  let slow=t>=R.slow[0]&&t<R.slow[1];
  put('#slow',slow?'SLOW MOTION':'');
  const review=Math.floor(t/2)*10,earlier=R.frames[Math.max(0,review-19)],snapshot=R.frames[Math.min(review,R.frames.length-1)];
  let line='',rise=1;
- if(!event&&!slow&&!finished&&pos[lead]>D*.55){
+ if(!event&&!trap&&!slow&&!finished&&pos[lead]>D*.55){
   for(let i=0;i<snapshot.length;i++){
    const prev=1+earlier.filter(y=>y>earlier[i]).length,now=1+snapshot.filter(y=>y>snapshot[i]).length;
    if(prev-now>rise&&now<=6){
@@ -2910,7 +2962,7 @@ function overlay(data,anchors,cut,w,h){
  for(const i of order){
   if(i<0)continue;
   const {x,y,z}=heads[i],el=$('#flag'+i),primary=i===target,major=primary||i===lead||i===byOwner;
-  const blocked=(event&&Math.abs(x-w/2)<(small?110:143)&&Math.abs(y-.17*h)<42)||(y<76&&(x<Math.min(w*.7,320)||x>w-122))||(slow&&y<83&&Math.abs(x-w/2)<90);
+  const blocked=(shown&&y<h*.36&&Math.abs(x-w/2)<Math.min(w*.46,330))||(event&&Math.abs(x-w/2)<(small?110:143)&&Math.abs(y-.17*h)<42)||(y<76&&(x<Math.min(w*.7,320)||x>w-122))||(slow&&y<83&&Math.abs(x-w/2)<90);
   if(z>=1||z<=0||x<10||x>w-10||y<36||y>h-50||blocked){el.hidden=true;continue}
   const hidden=!major&&heads.some(a=>a.i!==i&&a.z<z&&a.z>0&&Math.abs(a.x-x)<24&&y>a.y+8&&y<a.y+105);
   if(hidden){el.hidden=true;continue}
@@ -3029,7 +3081,9 @@ function reportRace(data){
   if(speak)readCall(words,hot)
  }
  if(real<0){
-  if(!state.seen.has('ready'))say('ready',C.venue+'、'+surfaces[C.dirt]+d+'m。まもなく発走です。',false,false);
+  const gold=R.gold||[];
+  if(gold.length&&real>-5.7&&!state.seen.has('gold'))return say('gold',(gold.length>1?gold[0]+'ほか'+(gold.length-1)+'人':gold[0])+'のゴールデン馬券が発動！ 払戻が2倍です！',true,false);
+  if(!gold.length&&!state.seen.has('ready'))say('ready',C.venue+'、'+surfaces[C.dirt]+d+'m。まもなく発走です。',false,false);
   return
  }
  if(t>=R.fin[R.order[0]]){
@@ -3037,6 +3091,12 @@ function reportRace(data){
   const first=R.order[0],margin=(R.fin[R.order[1]]-R.fin[first])*(R.clock||1);
   return say('finish',(margin<.11?'大接戦！':margin>=1?'圧勝だ！':R.at200>1?'差し切った！':'ゴールイン！')+runner(first)+'！',true)
  }
+ const trap=data.trap,trapKey=trap&&'trap'+trap.i+trap.k+trap.t;
+ if(trap&&t>=trap.say&&!state.seen.has(trapKey)){
+  say(trapKey,trap.by+'の'+CARD[trap.k].n+'が発動！ '+runner(trap.i)+'、'+trapLine[trap.k],true);
+  state.hold=real+3.2;return
+ }
+ if(trap&&t>=trap.say||real<(state.hold||0)&&remain>200)return;
  if(real<2.4){if(!state.seen.has('start'))say('start','スタートしました！');return}
  if(remain<100){
   if(!state.seen.has('hundred')&&delta>2.5&&remain>50)say('hundred',pos[front]-pos[next]<2.5?'並んだ！ どちらが前か！':state.lead!==front?runner(front)+'、先頭だ！':'そのまま押し切るか！',true);
@@ -3049,7 +3109,7 @@ function reportRace(data){
  if(remain<=C.straight&&!state.seen.has('home')&&delta>2.6)return say('home','最後の直線！ '+runner(front)+'が先頭！',true);
  if(delta<(progress>.72?3.1:4.1))return;
  if(!state.seen.has('lead'))return say('lead',runner(front)+(progress<.2?'が先手を取りました。':'が先頭です。'));
- const surprise=R.evs.findLast(e=>e.t<=t&&e.t>t-1.4&&rk.indexOf(e.i)<6&&!state.seen.has('event'+e.i));
+ const surprise=R.evs.findLast(e=>!e.by&&e.t<=t&&e.t>t-1.4&&rk.indexOf(e.i)<6&&!state.seen.has('event'+e.i));
  if(surprise&&progress<.76){
   const msg={trip:'がつまずいた！',nap:'、ここで失速です。',fire:'の脚色が変わった！',wind:'に追い風です！',banana:'、バナナで滑った！'}[surprise.k];
   if(msg)return say('event'+surprise.i,runner(surprise.i)+msg,true)
@@ -3092,7 +3152,7 @@ function raceData(){
   return mix(a,b,u)*.1
  });
  const rk=V.runs.map((_,i)=>i).sort((a,b)=>pos[a]>=(R.distance||CFG.DIST)&&pos[b]>=(R.distance||CFG.DIST)?R.order.indexOf(a)-R.order.indexOf(b):pos[b]-pos[a]);
- return {real,t,pos,speed,events,rk}
+ return {real,t,pos,speed,events,rk,trap:real>0?trapNow(R,t):null}
 }
 let portraitRace='';
 function portraits(){
@@ -3167,7 +3227,7 @@ const roomActions={
  resume(){
   if(!takeName())return;
   busy(async()=>{
-   const s=store.get('gd_room5')?.S;joinInfo=await roomKeys();
+   const s=store.get('gd_room6')?.S;joinInfo=await roomKeys();
    if(!s||s.proof!==joinInfo.proof||s.players.find(x=>x.id===s.owner)?.name!==clean(ui.name))throw Error('前の部屋のホスト名と部屋名を入力してください');
    HOST=s.owner;
    for(const p of s.players)if(!p.cpu&&p.id!==HOST){p.on=false;p.seen=Date.now()}
@@ -3205,7 +3265,7 @@ const roomActions={
    ${courseSettings(pending)}${rangeInputs(pending)}
    ${option('lcoins','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}
    ${option('ldbl','最終レース','dbl',[['true','配当2倍'],['false','通常']])}
-   ${option('lrule','妨害カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}</div>
+   ${option('lrule','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}</div>
    <div class="row" style="margin-top:18px"><button class="go" style="flex:1">設定を反映</button><button data-a="cancel">戻る</button></div>`;
   d.onclose=()=>d.remove();d.onchange=e=>{const k=e.target.dataset.set,v=e.target.value;if(!k)return;
    if(k==='minH'||k==='maxH')updateRange(e.target,pending);else pending[k]=k==='rule'?v:k==='dbl'?v==='true':+v
@@ -3266,7 +3326,7 @@ function television(){
  <div id="broadcast"><canvas id="air" width="0" height="0" aria-hidden="true"></canvas><div class="tvtop"><div><b class="liveDot">${demo?'DEMO':'● LIVE'}</b><span class="trackname">${V.no}R　${COURSE[V.course].n}　${COURSE[V.course].state}・${COURSE[V.course].right?"右":"左"}</span></div><strong id="distance"></strong></div>
  <div class="tvbottom"><div><span id="channel"></span><b id="who"></b></div><span id="chrono"></span></div>
  <div class="flags">${V.runs.map((r,i)=>`<div class="marker" hidden id="flag${i}"><span class="pinWrap">${num(i)}<strong>${esc(r.name)}</strong></span></div>`).join('')}</div>
- <div id="pace"></div><div id="rally"></div><div id="count3"></div><div id="incident"></div><div id="slow"></div><div class="line"><div id="progress"></div></div></div></div>
+ <div id="pace"></div><div id="rally"></div><div id="count3"></div><div id="incident"></div><div id="trap" role="status" hidden></div><div id="slow"></div><div class="line"><div id="progress"></div></div></div></div>
  <div id="call6"><b>実況</b><span id="callText" aria-live="off"></span></div><div id="sayhint"></div>
  <div class="tvcontrol"><div class="switches">${icon('camera')} ${cameraNames.map((s,j)=>`<button data-a="cam:${j}" aria-pressed="${j===camMode}">${s}</button>`).join('')}</div>
  <div class="tvright"><button id="cc6" data-a="cc6">字幕</button><button id="voice6" data-a="voice6">実況</button>${demo?'<button data-a="exitdemo">終了</button>':''}<button class="fullscreen" aria-label="全画面" data-a="full">${icon('full',18)}</button></div></div>
@@ -3453,7 +3513,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.c
 let lesson7=null,didKey7=false;
 document.addEventListener('pointerdown',()=>{didKey7=false},{passive:true});
 document.addEventListener('keydown',e=>{if(['Enter',' ','Tab'].includes(e.key))didKey7=true});
-const chapters7=['はじめに','馬券の買い方','能力と脚質','イベントと妨害','荒れやすさ','実測データ'];
+const chapters7=['はじめに','馬券の買い方','能力と脚質','イベントとカード','荒れやすさ','実測データ'];
 const art7={
  door:'M3 27V5h17v22M15 15v2M9 27h20M23 9l5 5-5 5M28 14H17',
  ticket:'M3 7h26v6a3 3 0 0 0 0 6v6H3v-6a3 3 0 0 0 0-6zM21 8v3m0 4v2m0 4v3M8 13h7m-7 5h4',
@@ -3463,12 +3523,8 @@ const art7={
  look:'M2 16q14-20 28 0-14 20-28 0ZM24 16a5 5 0 1 0 0 .1',
  fire:'M15 2c2 8-10 10-10 18a11 11 0 0 0 22-1q0-7-5-10 1 5-2 6 1-7-5-13Zm2 15q-10 10-1 12 7-1 1-12Z',
  wind:'M3 10h14a4 4 0 1 0-4-4M2 16h24a3 3 0 1 0-3-3M4 22h14a4 4 0 1 1-4 4',
- banana:'M17 7Q17 19 3 23q8 5 14-2 5 7 12 3-10-6-10-17zm1 1 1-5',
- sleep:'M11 4h10M13 4v9L5 25q-1 3 3 3h16q4 0 3-3l-8-12V4M9 19q5-3 14 0',
- heavy:'M13 10a4 4 0 1 1 6 0M9 10h14l5 18H4zM12 16v7m8-7-7 4 7 3',
- back:'M16 7 6 16l10 9M26 7l-10 9 10 9',
  warp:'M4 15a12 9 0 1 0 24 0 12 9 0 1 0-24 0ZM9 15a7 4 0 1 0 14 0 7 4 0 1 0-14 0ZM12 2l4 5 4-5M16 7V1',
- wall:'M4 7h24v13H4zM8 20v7m16-7v7M4 16l7-9m-1 13L20 7m-1 13 9-12'
+ gold:'M3 9h26v5a2 2 0 0 0 0 5v5H3v-5a2 2 0 0 0 0-5zM9 14l3 3 3-3m2 0h6m-6 4h6'
 };
 function glyph7(k){return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${art7[k]}"/></svg>`}
 const gButton=(act,txt,active=false,more='')=>`<button data-g="${act}" aria-pressed="${!!active}" ${more}>${txt}</button>`;
@@ -3689,12 +3745,13 @@ function raceGraph7(g){
 function events7(){
  const events=[['fire','覚醒','速さが1.7秒間、1.45倍に。','2/6'],['wind','追い風','速さが1.8秒間、1.25倍に。','1/6'],['trip','つまずき','0.8秒間、速さが20％に。','1/6'],['nap','居眠り','1.1秒間、速さが5％に。','1/6'],['look','よそ見','1.6秒間、速さが65％に。','1/6']];
  const item=(k,n,d,r='')=>`<div class="gEffect ${['wind','fire'].includes(k)?'boost':''}"><i>${glyph7(k)}</i><div><b>${n}</b><p>${d}</p></div><strong>${r}</strong></div>`;
- return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが仕掛ける妨害カードがあります。')+`<div class="gbSplit">
+ return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが使うカードがあります。')+`<div class="gbSplit">
  <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。</p>
  <div class="gOddsbar"><b>追い風・覚醒　50％</b><b>失速　50％</b></div>
  ${events.map(a=>item(...a)).join('')}</div>
- <div class="gbPanel"><h3>妨害カード</h3><p>レース結果画面のお店で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まります。</p>
- ${Object.keys(CARD).map(k=>item(k,CARD[k].n,CARD[k].d.replaceAll('体','頭')+'。')).join('')}</div></div>
+ <div class="gbPanel"><h3>カードは2種類</h3><p>レース結果画面の「カードの店」で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まります。ワープ穴が発動すると、カメラと実況がその馬に切り替わります。</p>
+ ${Object.keys(CARD).map(k=>item(k,CARD[k].n,CARD[k].d.replaceAll('体','頭')+'。',yen(CARD[k].c)+'枚')).join('')}
+ <p><b>ワープ穴の例</b>　1番人気に使うと、勝率は約28％から約3％まで下がります。</p><p><b>ゴールデン馬券の例</b>　単勝5.2倍を1,000枚当てると、5,200枚が10,400枚に。最終レースの配当2倍とも重なります。買う前でも買った後でも使えます。</p></div></div>
  <div class="gNote"><b>耳より情報の信頼度は80％。</b> 調子は絶不調・不調・普通・好調・絶好調の5段階。「調子が良い」「悪い」のヒントが各プレイヤーに届きます。誰の情報も必ず当たるとは限りません。</div>`
 }
 const modeRates7=[[2810,752,108],[2000,1405,255],[1686,1772,382],[1425,2153,566],[1227,2472,768]];
