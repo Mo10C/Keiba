@@ -190,7 +190,7 @@ header .wrap{gap:6px 9px}header h1{font-size:15px}header b,.coin{font-size:12px}
 @media(max-height:600px) and (orientation:landscape){.home{min-height:520px}.menus{margin:62px 0 24px 5vw;width:320px;gap:19px}.logo{font-size:48px}.toolrow{padding:12px 3vw}.home .solo{min-height:54px}.screen{height:75svh}}
 @media(max-aspect-ratio:117/100){.logo{font-size:clamp(40px,10.4vw,64px)}.hero:after{background:linear-gradient(0deg,#0a1b34 0%,transparent 25%,transparent 60%,#08275089)}}
 @media(max-width:380px){.tvcontrol button{padding-inline:6px}.home .solo{font-size:18px}.toolbtn button{padding-inline:8px}.brand{font-size:13px}.demo{font-size:13px}}
-#air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#air,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pod>div:first-child .bx{background:linear-gradient(125deg,#d0dfea,#f6fcff)}.pod>div:last-child .bx{background:linear-gradient(125deg,#ffc8a1,#fff0e6)}
 .pod img{margin-bottom:-9px;position:relative;filter:drop-shadow(0 6px 3px #0823563b)}
 .pod .st1{padding-block:16px}
@@ -2380,6 +2380,7 @@ function drawRace(cv){
     if(e&&(e.k==='trip'||e.k==='banana'))c.rotate(e.k==='trip'?.5:1.1);if(e&&e.k==='back')c.scale(-1,1);if(calm)draw(c,V.runs[i].look,.3,false);else draw(c,V.runs[i].look,t+i*.37,run);c.restore();
     tag(c,(i+1)+' '+V.runs[i].name,Math.max(79,x-60*sc-74),y-gap*.3,lane(i)[0],lane(i)[1],Math.min(12,Math.max(8,gap*.58)));
     if(e)tag(c,EV[e.k][0],Math.min(W-60,Math.max(60,x)),y-82*sc,e.by?'#e2342a':e.k==='fire'?'#ff8a1f':'#fff',e.by?'#fff':'#1d1613',14)}
+  drawFx(c,raceData(),(i,m,y,side)=>({x:X(m)-22*sc,y:top+gap*(i+1)+2-y*30*sc+side*4,z:.5}),30*sc/ppu,W,H);
   // 全体図
   const a=22,b=W-22;c.fillStyle='#fffd';c.strokeStyle='#1d1613';c.lineWidth=2;c.beginPath();c.roundRect(8,8,W-16,30,8);c.fill();c.stroke();c.beginPath();c.moveTo(a,23);c.lineTo(b,23);c.stroke();
   for(const i of[...rk].reverse()){const x=a+(b-a)*Math.min(1,pos[i]/D);c.beginPath();c.arc(x,23,9,0,7);c.fillStyle=lane(i)[0];c.fill();c.stroke();c.fillStyle=lane(i)[1];c.font='800 12px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,24)}
@@ -2777,7 +2778,7 @@ function createStudio(){
    camera.position.copy(dir(cx,cy,cz));camera.lookAt(dir(tx,ty,tz));camera.rotateZ(roll);camera.fov=fov;
    const target=dir(tx,0,tz);sun.target.position.copy(target);sun.position.copy(target).add(vec(15,26,13));
   }
-  let anchors=[],cut=0;
+  let anchors=[],cut=0,effects=null;
   if(home){
    let t=calm?.12:now/1000,x=36+(t*9)%48;
    let layout=[[0,4],[-2.24,1.43],[.3,.02],[-3.34,-1.25],[-2.44,6.05],[-5.2,2.1]];
@@ -2878,9 +2879,15 @@ function createStudio(){
    if(cut===-2)groupShot(n,30,-2,17,47);
    if(cut===-3)lens(x,-7.65,4.21+h1,clamp(c+3,-11,11),1.64,1.22,c,46*Math.sqrt(zoom),0);
    for(let i=0;i<n;i++){
-    const e=events[i]?.k||'',velocity=real<=0?0:Math.abs(speed[i])*2;
+    const e=events[i]?.k||(moods[i]?.k==='rush'?'wind':''),velocity=real<=0?0:Math.abs(speed[i])*2;
     teams[i].pose(at(i),rails[i],calm?0:t,calm?0:velocity,e,e==='back'?pi:0);
     anchors.push(point(at(i),3.23,rails[i]))
+   }
+   effects=()=>{
+    const cv=$('#fx');if(!cv)return;
+    const d=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+    drawFx(c,data,(i,m,y,side)=>{const v=point(F+scaleM*(m-D)-1.96,y,rails[i]+side).project(camera);return{x:(v.x+1)*w/2,y:(1-v.y)*h/2,z:v.z}},1/scaleM,w,h)
    }
   }
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
@@ -2891,6 +2898,7 @@ function createStudio(){
   }
   scene.userData.sky.position.copy(camera.position);group.update();gl.render(scene,camera);
   if(!home&&!study){
+   effects?.();
    anchors.forEach(v=>v.project(camera));
    overlay(data,anchors,cut,w,h);atmosphere(course,data.t,Math.max(0,data.t-V.race.fin[V.race.order[0]]),w,h)
   }
@@ -3168,6 +3176,111 @@ function raceData(){
  const rk=V.runs.map((_,i)=>i).sort((a,b)=>pos[a]>=(R.distance||CFG.DIST)&&pos[b]>=(R.distance||CFG.DIST)?R.order.indexOf(a)-R.order.indexOf(b):pos[b]-pos[a]);
  return {real,t,pos,speed,events,rk,trap:real>0?trapNow(R,t):null}
 }
+/* ===== レース中のマンガ風エフェクト ===== */
+// 加速・失速している馬を見つける。イベント中の馬と、流れの中で伸びてきた／落ちてきた馬の両方。
+let moodRace=null,moodT=0,moods=[];
+const boosting=k=>k==='fire'||k==='wind'||k==='rush';
+function readMoods(data){
+ const {t,real,events}=data,R=V.race,n=V.runs.length,D=R.distance||CFG.DIST;
+ if(R!==moodRace||t<moodT-.5){moodRace=R;moods=Array(n).fill(null)}
+ moodT=t;if(real<=0)return moods;
+ const f=Math.min(R.frames.length-1,Math.floor(t*5)),A=R.frames[f],B=R.frames[Math.max(0,f-6)],run=i=>t<R.fin[i];
+ const gains=A.map((x,i)=>x-B[i]),pack=gains.filter((_,i)=>run(i)).sort((a,b)=>a-b),mid=pack[pack.length>>1]||1;
+ for(let i=0;i<n;i++){
+  const old=moods[i],e=events[i],warped=R.evs.find(x=>x.i===i&&x.k==='warp'&&t>=x.t&&t<x.t+3),rel=gains[i]/mid,q=A[i]/10/D;
+  if(!run(i)){moods[i]=null;continue}
+  if(warped){moods[i]={k:'warp',since:warped.t,power:1};continue}
+  if(e){moods[i]={k:e.k,since:e.t,power:clamp(Math.sin(Math.PI*(t-e.t)/EV[e.k][2])*1.5)};continue}
+  let k='';
+  if(f>30&&pack.length>2){
+   if(q>.3&&rel>(old?.k==='rush'?1.03:1.06))k='rush';
+   else if(q>.6&&rel<(old?.k==='fade'?.965:.935))k='fade'
+  }
+  moods[i]=k?{k,since:old?.k===k?old.since:t,power:clamp(Math.abs(rel-1)/.1,.45,1)}:null
+ }
+ return moods
+}
+const noise7=x=>{const v=Math.sin(x*127.1)*43758.5453;return v-Math.floor(v)};
+/* P(i,距離m,高さ,横ずれ) が画面座標を返す。3Dでも2Dでも同じ絵を重ねる */
+function drawFx(c,data,P,unit,w,h){
+ const {t}=data,list=readMoods(data),R=V.race,C=COURSE[V.course],pos=data.pos;
+ const past=(i,s)=>{const x=clamp(s*5,0,R.frames.length-1),a=Math.floor(x),b=Math.min(R.frames.length-1,a+1);return mix(R.frames[a][i],R.frames[b][i],x-a)*.1};
+ const items=[];
+ list.forEach((m,i)=>{
+  if(!m)return;const head=P(i,pos[i],3.1,0),foot=P(i,pos[i],0,0);
+  if(head.z>=1||head.z<=0||foot.x<-w*.3||foot.x>w*1.3)return;
+  const size=Math.hypot(head.x-foot.x,head.y-foot.y);if(size<9||size>h*1.6)return;
+  const back=P(i,pos[i]-2.6*unit,1.5,0);items.push({i,m,head,foot,back,size,dir:back.x<head.x?-1:1})
+ });
+ items.sort((a,b)=>b.foot.z-a.foot.z);
+ const dust=C.wet>1?['#7a603f','#b1946a']:C.dirt?['#b27f4a','#ecd0a0']:['#a88655','#ead9b0'];
+ c.lineCap=c.lineJoin='round';
+ // 土煙。馬が通った場所に残って広がる
+ if(!calm)for(const {i,m,size} of items){
+  if(!boosting(m.k))continue;
+  const px=size/3.1,life=1.15,gap=.028,first=Math.floor(t/gap);
+  for(let j=Math.ceil(life/gap);j>=0;j--){
+   const id=first-j,born=id*gap,age=t-born;if(age<0||age>life||born<m.since)continue;
+   const a=noise7(id+i*31),b=noise7(id*1.7+i*13),u=age/life,p=P(i,past(i,born)-(.35+a*1.1)*unit,.12+u*(.35+b*.75),(b-.5)*1.5);
+   if(p.z>=1||p.z<=0)continue;
+   const rad=px*(.34+u*.85)*(.65+a*.7),alpha=Math.min(1,u*9)*(1-u)**1.2*.62*Math.max(.6,m.power),hot=m.k==='fire'&&u<.45;
+   c.globalAlpha=alpha;c.fillStyle=hot?'#ff7a1a':dust[0];c.beginPath();c.arc(p.x,p.y,rad,0,7);c.fill();
+   c.globalAlpha=alpha*.7;c.fillStyle=hot?'#ffd84a':dust[1];c.beginPath();c.arc(p.x-rad*.12,p.y-rad*.3,rad*.72,0,7);c.fill()
+  }
+ }
+ c.globalAlpha=1;
+ for(const {i,m,head,foot,back,size,dir} of items){
+  const age=t-m.since,bx=(head.x+foot.x)/2,by=(head.y+foot.y)/2,tx=back.x-bx,ty=back.y-by;
+  if(m.k==='fire'&&!calm)for(let j=0;j<20;j++){
+   // 体からうしろへ流れる炎
+   const u=(t*2.3+j/20)%1,a=noise7(j*3.1+i),x=bx+tx*(.1+u*1.25),y=by+ty*(.1+u*1.25)+(a-.5)*size*.62-u*size*.18,rad=size*(.125-.09*u)*(.7+a*.6);
+   c.globalAlpha=(1-u)*.6*m.power;c.fillStyle=u<.3?'#ffec70':u<.65?'#ff9d1e':'#f0421c';c.beginPath();c.arc(x,y,Math.max(.5,rad),0,7);c.fill()
+  }
+  if((m.k==='wind'||m.k==='rush')&&!calm)for(let j=0;j<6;j++){
+   const u=(t*2.6+j*.173)%1,y=(j/5-.5)*size*.95,sx=bx+tx*(.35+u*.5),sy=by+ty*(.35+u*.5)+y;
+   c.globalAlpha=Math.sin(u*Math.PI)*.8*m.power;c.strokeStyle=m.k==='wind'?'#b9fbff':'#fff';c.lineWidth=Math.max(1.2,size*.026);c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+tx*.75,sy+ty*.75);c.stroke()
+  }
+  if(!boosting(m.k)){
+   // どんより縦線と汗
+   const fade=clamp(age*4)*clamp((4.2-age)*2),wide=size*.62,top=head.y-size*.34;
+   if(fade>0){
+    const g=c.createLinearGradient(0,top,0,top+size*.62);g.addColorStop(0,'#1f2b8acc');g.addColorStop(1,'#1f2b8a00');
+    c.globalAlpha=fade*.62;c.fillStyle=g;c.beginPath();c.ellipse(head.x,top+size*.27,wide*.62,size*.34,0,0,7);c.fill();
+    c.globalAlpha=fade*.95;c.strokeStyle='#dfe6ff';c.lineWidth=Math.max(1,size*.018);
+    for(let j=0;j<8;j++){const x=head.x+(j/7-.5)*wide,len=size*(.2+.24*noise7(j+i*5));c.beginPath();c.moveTo(x,top);c.lineTo(x,top+len);c.stroke()}
+    for(let j=0;j<3;j++){const u=calm?.4:(t*1.3+j/3)%1,x=head.x-dir*size*(.18+u*.3+j*.05),y=head.y+size*(-.05+u*u*.42),q=size*.058;
+     c.globalAlpha=fade*(1-u);c.fillStyle='#66c8ff';c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(x,y-q*1.7);c.quadraticCurveTo(x+q*1.5,y+q,x,y+q);c.quadraticCurveTo(x-q*1.5,y+q,x,y-q*1.7);c.fill();c.stroke()}
+   }
+  }
+ }
+ // 効果音の文字。大きく映っている馬から最大4頭
+ const word={fire:'ゴォォッ！',wind:'ビュン！',rush:'ドドドド！',trip:'ガーン！',nap:'ガーン！',look:'ガーン！',fade:'ガーン！',warp:'ガーン！'},used=[];
+ for(const {i,m,head,foot,size,dir} of [...items].sort((a,b)=>b.size-a.size)){
+  const age=t-m.since,show=m.k==='rush'?1.6:2.1;if(age>show||used.length>3||head.x<4||head.x>w-4)continue;
+  const boost=boosting(m.k),fs=clamp(size*(boost?.3:.38),15,Math.min(66,w*.085)),text=word[m.k];
+  c.font='400 '+fs+'px "Dela Gothic One",sans-serif';c.textAlign='center';c.textBaseline='middle';
+  const half=c.measureText(text).width/2;
+  let x=clamp(head.x+dir*(half+size*(boost?.62:.3)),half+8,w-half-8),y=clamp(boost?foot.y-size*.3:head.y-size*.02,fs+54,h-fs-58);
+  if(used.some(a=>Math.abs(a.x-x)<a.half+half&&Math.abs(a.y-y)<(a.fs+fs)*.6))continue;
+  used.push({x,y,half,fs});
+  const pop=calm?1:age<.22?.4+age/.22*.85:1.25-Math.min(.25,(age-.22)*1.6),shake=calm?0:(boost?Math.sin(t*46)*fs*.03:Math.sin(t*30)*fs*.05*clamp(1-age));
+  c.save();c.translate(x+shake,y);c.rotate(boost?-.09*-dir:.07*dir);c.scale(pop,pop);c.globalAlpha=clamp((show-age)*4);
+  c.lineWidth=fs*.3;c.strokeStyle=boost?'#5a1200':'#14205f';c.strokeText(text,0,0);c.lineWidth=fs*.13;c.strokeStyle='#fff';c.strokeText(text,0,0);
+  c.fillStyle=m.k==='fire'?'#ff4a1c':m.k==='wind'?'#0aa5c9':m.k==='rush'?'#e07b00':'#4a5fd6';c.fillText(text,0,0);c.restore();
+  // 理由がわかる小さな印
+  if(m.k==='nap'||m.k==='look'||m.k==='trip'){
+   c.globalAlpha=clamp((show-age)*4);c.font='400 '+fs*.75+'px "Dela Gothic One",sans-serif';c.strokeStyle='#14205f';c.lineWidth=fs*.16;c.fillStyle=m.k==='trip'?'#ffdf3a':'#fff';
+   for(let j=0;j<3;j++){const u=calm?.5:(t*.8+j/3)%1,gx=head.x-dir*size*(.1+j*.16),gy=head.y-size*(.34+u*.3),mark=m.k==='nap'?'Z':m.k==='look'?'？':'★';c.save();c.translate(gx,gy);c.scale(.55+j*.18,.55+j*.18);c.strokeText(mark,0,0);c.fillText(mark,0,0);c.restore()}
+  }
+ }
+ // カードの発動中は集中線
+ if(data.trap&&t>=data.trap.say&&!calm){
+  c.globalAlpha=.42;c.fillStyle='#fff';const cx=w/2,cy=h*.56,len=Math.hypot(w,h)*.6,beat=Math.floor(t*14);
+  for(let j=0;j<44;j++){const a=j/44*Math.PI*2+noise7(j+beat)*.1,wd=.006+noise7(j*2+beat)*.016,near=.6+noise7(j*3+beat)*.2,X=x=>cx+Math.cos(x)*w*.62,Y=x=>cy+Math.sin(x)*h*.72;
+   c.beginPath();c.moveTo(cx+Math.cos(a)*w*.62*near,cy+Math.sin(a)*h*.72*near);c.lineTo(cx+Math.cos(a-wd)*len*1.2,cy+Math.sin(a-wd)*len*1.2);c.lineTo(cx+Math.cos(a+wd)*len*1.2,cy+Math.sin(a+wd)*len*1.2);c.fill()}
+ }
+ c.globalAlpha=1
+}
 let portraitRace='';
 function portraits(){
  if(failed||!V||!V.runs||V.ck===portraitRace||!['bet','result'].includes(V.phase))return;
@@ -3337,7 +3450,7 @@ addEventListener('beforeunload',e=>{if(isHost&&!solo&&V&&V.phase!=='final')e.pre
 function television(){
  const flat=failed?' flat':'';
  return `<div id="tele" class="tv${flat}"><div class="screen"><canvas id="cv" role="img" aria-label="レースの様子"></canvas>
- <div id="broadcast"><canvas id="air" width="0" height="0" aria-hidden="true"></canvas><div class="tvtop"><div><b class="liveDot">${demo?'DEMO':'● LIVE'}</b><span class="trackname">${V.no}R　${COURSE[V.course].n}　${COURSE[V.course].state}・${COURSE[V.course].right?"右":"左"}</span></div><strong id="distance"></strong></div>
+ <div id="broadcast"><canvas id="air" width="0" height="0" aria-hidden="true"></canvas><canvas id="fx" width="0" height="0" aria-hidden="true"></canvas><div class="tvtop"><div><b class="liveDot">${demo?'DEMO':'● LIVE'}</b><span class="trackname">${V.no}R　${COURSE[V.course].n}　${COURSE[V.course].state}・${COURSE[V.course].right?"右":"左"}</span></div><strong id="distance"></strong></div>
  <div class="tvbottom"><div><span id="channel"></span><b id="who"></b></div><span id="chrono"></span></div>
  <div class="flags">${V.runs.map((r,i)=>`<div class="marker" hidden id="flag${i}"><span class="pinWrap">${num(i)}<strong>${esc(r.name)}</strong></span></div>`).join('')}</div>
  <div id="pace"></div><div id="rally"></div><div id="count3"></div><div id="incident"></div><div id="trap" role="status" hidden></div><div id="slow"></div><div class="line"><div id="progress"></div></div></div></div>
@@ -3772,7 +3885,7 @@ function events7(){
  const events=[['fire','覚醒','約3秒かけて加速。最大で速さ1.45倍。','2/6'],['wind','追い風','約4秒かけて加速。最大で速さ1.25倍。','1/6'],['trip','つまずき','約3秒間、最大で速さが60％に。','1/6'],['nap','居眠り','約4秒間、最大で速さが50％に。','1/6'],['look','よそ見','約3秒間、最大で速さが65％に。','1/6']];
  const item=(k,n,d,r='')=>`<div class="gEffect ${['wind','fire'].includes(k)?'boost':''}"><i>${glyph7(k)}</i><div><b>${n}</b><p>${d}</p></div><strong>${r}</strong></div>`;
  return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが使うカードがあります。')+`<div class="gbSplit">
- <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。</p>
+ <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。レース中は、土煙が加速、「ガーン！」が失速の合図です。</p>
  <div class="gOddsbar"><b>追い風・覚醒　50％</b><b>失速　50％</b></div>
  ${events.map(a=>item(...a)).join('')}</div>
  <div class="gbPanel"><h3>カードは2種類</h3><p>レース結果画面の「カードの店」で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まります。ワープ穴が発動すると、カメラと実況がその馬に切り替わります。</p>
