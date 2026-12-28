@@ -526,6 +526,8 @@ body:has(.wallet) #toast{top:62px;border:1px solid #9fe9cf;background:#05584c;bo
 .courseSelect select{width:100%;padding-inline:6px;font-size:13px}
 #settings,#lobbySettings{max-height:94dvh;overflow:auto}
 .rideStat{color:#0b569c;background:#e4f1ff;padding:1px 5px;border-radius:4px;font-size:11px}
+.yoso{-webkit-text-stroke:.7px currentColor;display:inline-block;width:1.25em;text-align:center;font-weight:900;color:#4c6382;margin-right:2px;line-height:1}.yoso.y0{color:#d3203f}.yoso.y1{color:#1464c6}.yoso.y2{color:#1b2d45}.yoso.y3{color:#4c6382}.yoso.y4{color:#a86400}.nm .yoso{font-size:1.2em}
+.yosoKey{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px}.yosoKey .yoso{font-size:18px}
 .fitRow{display:flex;gap:5px;align-items:center;flex-wrap:wrap;color:#516987;font-size:11px;margin-bottom:6px}
 .aff{background:#eff3f9;padding:1px 6px;border-radius:5px;color:#506788}.aff.matches{background:#daf6eb;color:#05704f}
 .book.dense{padding-block:9px 6px}.dense .paddock{container-type:inline-size}
@@ -2088,7 +2090,7 @@ function pageOfOdds(){
 }
 let listView=false,legNo=0,sortBy='no',sortDir=1;
 function fitBadges(r,c){
- return `<span class="aff ${surfaceFit(r,c)?'matches':''}">${surfaces[favOf(r)]}${surfaceFit(r,c)?' ◎':''}</span><span class="aff ${bandFit(r,c)?'matches':''}">${LEN[bandOf(r)].n}${bandFit(r,c)?' ◎':''}</span>`
+ return `<span class="aff ${surfaceFit(r,c)?'matches':''}">${surfaces[favOf(r)]}${surfaceFit(r,c)?' ✓':''}</span><span class="aff ${bandFit(r,c)?'matches':''}">${LEN[bandOf(r)].n}${bandFit(r,c)?' ✓':''}</span>`
 }
 function buySwitch(){
  const on=listView&&!mk.on;
@@ -2115,7 +2117,7 @@ function courseSketch(c){
 
 function statSheet(){
  const w=ui.ty==='win5',f=w?V.w5[legNo]:V,runs=f.runs,n=runs.length,C=COURSE[f.course],win=w?f.win:V.odds.win;
- const popular=runs.map((_,i)=>i).sort((a,b)=>win[a]-win[b]);
+ const popular=runs.map((_,i)=>i).sort((a,b)=>win[a]-win[b]),sign=yoso(runs,win);
  const rows=runs.map((r,i)=>({no:i,name:r.name,jockey:r.jockey,ride:skill(r),style:r.style,spd:r.spd,sta:r.sta,gut:r.gut,surf:+surfaceFit(r,C),band:-Math.abs(bandOf(r)-C.band),pop:popular.indexOf(i)+1,win:win[i],place:w?0:V.odds.place[i]??0}));
  rows.sort((a,b)=>sortDir*(typeof a[sortBy]==='string'?a[sortBy].localeCompare(b[sortBy],'ja'):a[sortBy]-b[sortBy])||a.no-b.no);
  const value=x=>`<span class="metric ${x>=90?'excellent':x>=80?'strong':''}">${x}</span>`;
@@ -2133,7 +2135,7 @@ function statSheet(){
   const summary=`${i+1}番 ${r.name} ／ ${r.jockey}（騎手力${a.ride}） ／ ${STYLE[r.style]} ／ ${surfaces[favOf(r)]}・${LEN[bandOf(r)].n}`;
   return `<button class="statLine statHorse tier${tier} ${mine?'myRunner':''}" id="row${i}" data-a="${w?'w5:'+legNo+'.'+i:'pick:'+i}" title="${esc(summary)}" aria-pressed="${tier>=0}" ${V.me.ready?'disabled':''}>
   <span class="bib">${ui.ty==='waku'?fnum(frameOf(i,n)):num(i,n)}</span>
-  <span class="runnerText"><strong>${marks.map(([j,t])=>`<b class="marked tier${j}">${t}</b>`).join('')}${mine?'<em>★</em>':''}${esc(r.name)}</strong><small>${esc(r.jockey||'')}</small></span>
+  <span class="runnerText"><strong>${yosoTag(sign[i])}${marks.map(([j,t])=>`<b class="marked tier${j}">${t}</b>`).join('')}${mine?'<em>★</em>':''}${esc(r.name)}</strong><small>${esc(r.jockey||'')}</small></span>
   <span class="riderText">${esc(r.jockey||'')}</span>${value(a.ride)}<span class="runStyle rs${a.style}">${STYLE[a.style]}</span>
   ${value(a.spd)}${value(a.sta)}${value(a.gut)}
   <span class="surfaceStat ${a.surf?'fitGood':''}"><span>${surfaces[favOf(r)]}</span><i>${favOf(r)?'ダ':'芝'}</i></span>
@@ -2159,6 +2161,7 @@ addEventListener('resize',fitSheet);
 function sheetHelp(){
  const d=document.createElement('dialog');d.id='sheetInfo';
  d.innerHTML=`<h2>出走表の見方</h2><p>馬番や馬名の行を押すと購入パネルに反映します。列名を押すと並べ替えられます。</p>
+ <div class="yosoKey">${yosoKey()}</div><p>予想印は予想屋の見立てです。人気と少しずれることがあり、必ず当たるわけではありません。</p>
  <p><b>騎手力</b>　高いほどペース配分が上手く、終盤の仕掛けが安定します。速さ・体力・根性と同じく30〜100で毎レース抽選します。</p>
  <p><b>馬場・距離適性</b>　緑表示が今回の条件に一致。芝・ダートの2種類、距離は短距離（1,400m以下）、マイル（1,600〜1,800m）、中距離（1,900〜2,200m）、長距離（2,400m以上）に分けています。</p>
  <p><b>脚質</b>　逃げ・先行・差し・追込の順に、後半の伸びを重視します。</p>
@@ -2237,6 +2240,21 @@ function oddsError(){
 rangeSettings(ui.set);ui.set.time=votingSeconds(ui.set.time);ui.set.chaos=modeIndex(ui.set.chaos);
 let slot=-1,trayOpen=false;
 
+/* 予想印。単勝オッズ（みんなに見えている情報）に予想屋の読みのブレを足して決める。
+   同じレースなら全員に同じ印が出る。調子やウワサの答えは使わない。 */
+const YOSO={ブレ:.3,説明:{'◎':'本命','◯':'対抗','▲':'単穴（逆転候補）','△':'連下（2〜3着候補）','☆':'穴馬'}};
+const yosoMemo=new WeakMap();
+function yoso(runs,win){
+ let out=yosoMemo.get(runs);if(out)return out;
+ const n=runs.length,r=rng(runs.reduce((h,x)=>Math.imul(h^(Number(x.seed)|0),16777619)>>>0,2166136261));
+ const score=runs.map((_,i)=>-Math.log(win[i])+gauss(r)*YOSO.ブレ),line=runs.map((_,i)=>i).sort((a,b)=>score[b]-score[a]);
+ const list=n<5?['◎','◯','▲']:n<8?['◎','◯','▲','△']:['◎','◯','▲','△','△'];
+ out=Array(n).fill('');list.forEach((m,k)=>{if(k<n)out[line[k]]=m});
+ if(n>=8){const popular=runs.map((_,i)=>i).sort((a,b)=>win[a]-win[b]),star=line.find(i=>!out[i]&&popular.indexOf(i)>=Math.floor(n/2));if(star!==undefined)out[star]='☆'}
+ yosoMemo.set(runs,out);return out
+}
+const yosoTag=m=>`<span class="yoso ${m?'y'+'◎◯▲△☆'.indexOf(m):''}" ${m?`role="img" aria-label="予想印 ${YOSO.説明[m]}" title="${YOSO.説明[m]}"`:''}>${m}</span>`;
+const yosoKey=()=>Object.entries(YOSO.説明).map(([m,t])=>`<span>${yosoTag(m)}${t}</span>`).join('');
 function ticketMarks(i,n){
  const b=BT[ui.ty],x=ui.ty==='waku'?frameOf(i,n):i,cols=ui.cols;
  if(b.k===1||ui.mode==='box')return cols[0].includes(x)?[[0,ui.mode==='box'?'BOX':'選択中']]:[];
@@ -2248,7 +2266,7 @@ function bettingHorse(R,i,n,pop,bar){
  return `<button class="run entrant tier${a}" data-a="pick:${i}" id="r${i}" aria-pressed="${a>=0}" ${V.me.ready?'disabled':''}>
  <span class="gate">${num(i)}<span class="badgeplace">${marks.length?marks.map(([j,t])=>`<strong class="picktag tier${j}">${t}</strong>`).join(''):'<span class="pickring"></span>'}</span></span>
  <span class="photo">${pic(R)}<small class="style${st}">${STYLE[st]}</small></span>
- <span class="bio"><span class="nm">${R.owner===V.me.id?'<small style="color:#1464c6">自馬 </small>':''}${esc(R.name)}</span>
+ <span class="bio"><span class="nm">${(m=>m?yosoTag(m):'')(yoso(V.runs,V.odds.win)[i])}${R.owner===V.me.id?'<small style="color:#1464c6">自馬 </small>':''}${esc(R.name)}</span>
  <span class="pilot">${icon('user',13)}${esc(R.jockey||'おまかせ')} <b class="rideStat">騎手力 ${skill(R)}</b></span>
  <span class="fitRow">適性 ${fitBadges(R,COURSE[V.course])}</span>
  <span class="st">${bar('速さ',R.spd)}${bar('体力',R.sta)}${bar('根性',R.gut)}</span></span>
@@ -2413,7 +2431,7 @@ function vResult(){
    ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">使われたカード</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.k==='gold'?'払戻2倍':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}</section>
   <section class="panel"><h3>現在順位　／　${ruleName()}</h3><div id="rk">${rankList(true)}</div><div class="ppl" id="ppl">${people()}</div><div style="margin-top:16px;display:grid;gap:8px">${isHost?`<button class="go" data-a="next" id="nx">${last||V.allBroke?'最終結果を見る':V.no===V.set.races-1?'最終レースへ':'次のレースへ'}</button>`:`<button class="${m.ready?'on':'go'}" data-a="ready" id="rd">${m.ready?'OK済み（部屋主を待っています）':'次へ進んでOK'}</button>`}</div></section></div>
   ${vShop()}
-  <div class="two"><section class="panel"><h3>配当</h3><div class="pay">${pays}${w5}</div></section><section class="panel"><h3>着順と調子</h3><div class="pay">${o.map((i,k)=>`<b>${k+1}着</b><span class="row" style="gap:6px;flex-wrap:nowrap">${num(i)}<span>${esc(R[i].name)}</span></span><span>${COND[V.cond[i]]}</span>`).join('')}</div></section></div></main>`}
+  <div class="two"><section class="panel"><h3>配当</h3><div class="pay">${pays}${w5}</div></section><section class="panel"><h3>着順と調子</h3><div class="pay">${o.map((i,k)=>`<b>${k+1}着</b><span class="row" style="gap:6px;flex-wrap:nowrap">${num(i)}${yosoTag(yoso(R,V.odds.win)[i])}<span>${esc(R[i].name)}</span></span><span>${COND[V.cond[i]]}</span>`).join('')}</div></section></div></main>`}
 
 /* ===== レースの絵 ===== */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -4050,6 +4068,7 @@ function skills7(){
  <div class="gProfile">${pic(r)}<div><h3>${r.name}</h3><p>${hints[g.horse]}</p></div></div>
  ${stats.map(([n,k,d])=>`<div class="gMetric"><b>${n}</b><i><em style="width:${r[k]}%"></em></i><strong>${r[k]}</strong><p>${d}</p></div>`).join('')}</section>
  <div class="gbPanel"><div class="gTrack">${courseSketch(C)}<div><small>練習レース</small><h3>東京 芝 1,600m</h3><p>良　直線 525.9m</p></div></div>
+ <h3>予想印</h3><div class="yosoKey">${yosoKey()}</div><p>5頭以上で△、8頭以上で☆も付きます。オッズに予想屋の読みを加えた印なので、人気順とずれることがあります。調子やウワサは反映しません。</p>
  <h3>コースと適性</h3>
  <div class="gMatch"><span class="${surfaceFit(r,C)?'yes':''}">${surfaces[r.fav]}　${surfaceFit(r,C)?'✓ 一致':'不一致'}</span><span class="${bandFit(r,C)?'yes':''}">${LEN[r.band].n}　${bandFit(r,C)?'✓ 一致':'不一致'}</span></div>
  <p>芝・ダートが合う馬は有利。馬場が良 → 稍重 → 重 → 不良と悪化すると、適性の差が広がります。距離適性も得意な区分から遠いほど不利です。</p>
