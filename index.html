@@ -728,7 +728,8 @@ body:has(.wallet) #toast{top:62px;border:1px solid #9fe9cf;background:#05584c;bo
 body.hasChat .wrap{padding-bottom:78px}body.hasChat header .wrap,body.hasChat .slip .wrap{padding-bottom:8px}
 @media(min-width:761px){body.chatOpen .tv .screen{height:clamp(300px,min(56vw,100svh - 338px),885px)}}
 @media(max-width:760px){#chat{right:10px;bottom:10px}#chatPill{min-height:42px;padding:4px 15px;font-size:14px}#chat.racing.open #chatBox{grid-template-columns:1fr;gap:6px}#chat.racing .cHead{order:0;justify-content:flex-end}#chat.racing .cHead button{min-height:28px}body.hasChat .racewrap{padding-bottom:190px}}
-.party{max-width:1080px}.pStage{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#2d6fd0,#0c2a5c 58%,#061533);border-radius:20px;padding:22px 14px 24px;margin-bottom:16px}
+.rRow7{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;align-items:center;gap:9px;margin-top:8px;font-size:14px}.rRow7 i{height:13px;background:#e6eef8;border-radius:7px;overflow:hidden}.rRow7 em{display:block;height:100%;background:#8399b6;border-radius:7px}.rRow7 strong{text-align:right;font-variant-numeric:tabular-nums}.rRow7.good em{background:#0d9a70}.rRow7.bad em{background:#d4455a}#g7rumor h4{margin:14px 0 0;font-size:14px;color:#1156ae}
+.levels7.purse7{grid-template-columns:1fr 1fr;max-width:260px}.ownerWin{background:#fff1b8;border:1px solid #eac34a;border-radius:10px;padding:8px 12px;margin-top:8px;color:#5e4300}.party{max-width:1080px}.pStage{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#2d6fd0,#0c2a5c 58%,#061533);border-radius:20px;padding:22px 14px 24px;margin-bottom:16px}
 .pStage h2{font-size:clamp(28px,4.4vw,46px);color:#ffe24a}.pRule{color:#cfe1ff;font-size:14px;margin-top:4px}
 .pPod{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:clamp(6px,1.4vw,16px);max-width:760px;margin:14px auto 0}
 .pStep{display:grid;justify-items:center;animation:pUp .7s cubic-bezier(.2,1.5,.5,1) both}.pStep img{width:min(100%,170px)}.pStep.s1 img{width:min(100%,220px)}
@@ -1249,7 +1250,8 @@ const CFG={
   RETURN:.95,   // 払戻率（1で損得なし）
   TIP:.8,       // ウワサが本当の確率
   MIN:100,      // 1点の最低の賭け金
-  MAXBET:30     // 1レースで買える口数
+  MAXBET:30,    // 1レースで買える口数
+  PRIZE:[.2,.1,.05] // 馬主賞金。自分の馬が1・2・3着のとき、最初のコインに対する割合
 };
 /* ランダムで使う馬名（ここに足せば増える。12文字まで） */
 const horseNames=[
@@ -1507,13 +1509,16 @@ const w5od=(cols1,w5)=>Math.min(100000,Math.max(1.1,cols1.reduce((a,x,i)=>a*w5[i
 /* ===== 進行役（部屋主のブラウザで動く） ===== */
 let S=null,conns={},peer=null,hostTick=null,solo=false;
 let HOST='host';
-const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat(),on:true,seen:Date.now(),tip:null});
+const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,prize:0,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat(),on:true,seen:Date.now(),tip:null});
 function newRoom(code,name,set){S={code,set,gid:seed(),phase:'lobby',no:0,players:[],end:0,sab:[],w5:null,winners:{}};S.players.push(newPlayer(HOST,name))}
 function clean(s){return String(s||'').replace(/\s+/g,' ').trim().slice(0,12)||'ななし'}
 function uniq(name){let n=name,i=2;while(S.players.some(p=>p.name===n))n=name.slice(0,10)+i++;return n}
 function addCpu(){const a=['CPUまめ','CPUたわし','CPUごま','CPUもなか','CPUだるま','CPUつくし','CPUきなこ','CPUわらび'].find(n=>!S.players.some(p=>p.name===n));if(a){S.players.push(newPlayer('cpu'+seed(),a,true));push()}}
 const price=k=>CARD[k].c;
 const mayUse=p=>p.used===0; // 使用回数は 1ゲーム（または1レース）に1枚
+const purseOn=set=>set?.purse!==false;
+const prizes=set=>CFG.PRIZE.map(x=>purseOn(set)?Math.round(set.coins*x):0);
+const prizeText=set=>{const [a,b,c]=prizes(set).map(yen);return '1着'+a+'／2着'+b+'／3着'+c+'枚'};
 const broke=p=>p.coins<CFG.MIN;
 function makeField(){
   const runs=fieldRoster();
@@ -1534,7 +1539,7 @@ function setupRace(){
   S.runs=f.runs;S.course=f.course;S.len=f.len;S.sab=[];
   S.cond=S.runs.map(()=>Math.floor(Math.random()*5));if(S.cond.every(c=>c===2))S.cond[0]=4;
   S.odds=makeOdds(S.runs,S.course,LEN[S.len].s,S.mult,2800,S.set.chaos);S.race=null;
-  for(const p of S.players){p.bets=[];p.ready=false;p.delta=0;p.gold=false;if(S.set.rule==='race')p.used=0;giveTip(p)}
+  for(const p of S.players){p.bets=[];p.ready=false;p.delta=0;p.prize=0;p.gold=false;if(S.set.rule==='race')p.used=0;giveTip(p)}
   S.phase='bet';S.end=Date.now()+S.set.time*1000;
   for(const p of S.players)if(p.cpu)cpuBet(p);
   push();
@@ -1596,14 +1601,15 @@ function showResult(){
     if(S.w5&&last)for(const x of p.w5){const w=S.w5.map((_,i)=>S.winners[from+i]);x.pay=w.every((y,i)=>x.cols[i].includes(y))?Math.floor(x.amt*w5od(w,S.w5)):0;p.shot=Math.max(p.shot||0,x.pay);g+=x.pay}
     p.coins+=g;p.delta=g-b;const w5Cost=S.w5?p.w5.reduce((a,x)=>a+x.cost,0):0;
     const profit=p.delta+(S.no===from?w5Cost:0)-(last?w5Cost:0);
-    p.best=Math.max(p.best,profit);p.gain=p.best;p.hits=(p.hits||0)+(g>0?1:0);p.ready=p.cpu;}
+    p.best=Math.max(p.best,profit);p.gain=p.best;p.hits=(p.hits||0)+(g>0?1:0);p.ready=p.cpu;
+    const at=o.slice(0,3).findIndex(i=>S.runs[i].owner===p.id);p.prize=at<0?0:prizes(S.set)[at];p.coins+=p.prize;p.delta+=p.prize;if(p.prize)(p.st??=freshStat()).prize=(p.st.prize||0)+p.prize;}
   noteStats();S.phase='result';cpuCheer(p=>p.delta>0?[4,5,3]:p.delta<0?[6,7,8]:[9]);
   if(!last)for(const p of S.players)if(p.cpu&&!p.card&&Math.random()<.35){const k=pick(Math.random,Object.keys(CARD));if(price(k)*1.5<p.coins)buyCard(p,k)}
   push();
 }
 const allBroke=()=>S.players.every(p=>broke(p)&&!(S.w5&&p.w5.length));
 function next(){if(S.no>=S.set.races||allBroke()){S.phase='final';push();cpuCheer(()=>[9,5,4],.8)}else{const b=$('#nx');if(b){b.disabled=true;b.textContent='準備中…'}prepareField()}}
-function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat()});push()}
+function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,prize:0,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat()});push()}
 /* 出走表とオッズは大きいので、1レースに1回だけ送る */
 const cardKey=()=>S.gid+':'+S.no;
 const cardFor=()=>({t:'card',key:cardKey(),runs:S.runs,odds:S.odds,course:S.course,len:S.len,mult:S.mult,w5:S.w5});
@@ -1612,7 +1618,7 @@ function viewFor(p){
   return{t:'view',owner:S.owner,code:S.code,phase:S.phase,no:S.no,set:S.set,ck:cardKey(),left:S.end-now,since:now-S.t0,
     race:S.phase==='race'?S.race:S.phase==='result'?{order:S.race.order,fin:S.race.fin,at200:S.race.at200,clock:S.race.clock}:null,cond:S.phase==='result'?S.cond:null,
     sabN:S.sab.filter(x=>x.k==='warp').length,sab:S.phase==='result'?S.sab:null,winners:S.winners,allBroke:S.phase==='result'&&allBroke(),
-    players:S.players.map(x=>({id:x.id,name:x.name,horse:x.horse,rider:x.rider,cpu:x.cpu,on:x.on||x.cpu,ready:x.ready,coins:S.phase==='bet'&&x!==p?x.coins+[...x.bets,...(S.no===S.set.races-4?x.w5:[])].reduce((a,b)=>a+b.cost,0):x.coins,delta:x.delta,best:x.best,shot:x.shot||0,gain:x.gain??x.best,hits:x.hits||0,st:S.phase==='final'?x.st:undefined,bets:open?x.bets:[],w5:open?x.w5:[]})),
+    players:S.players.map(x=>({id:x.id,name:x.name,horse:x.horse,rider:x.rider,cpu:x.cpu,on:x.on||x.cpu,ready:x.ready,coins:S.phase==='bet'&&x!==p?x.coins+[...x.bets,...(S.no===S.set.races-4?x.w5:[])].reduce((a,b)=>a+b.cost,0):x.coins,delta:x.delta,prize:x.prize||0,best:x.best,shot:x.shot||0,gain:x.gain??x.best,hits:x.hits||0,st:S.phase==='final'?x.st:undefined,bets:open?x.bets:[],w5:open?x.w5:[]})),
     me:{id:p.id,coins:p.coins,bets:p.bets,w5:p.w5,card:p.card,used:p.used,gold:!!p.gold,ready:p.ready,tip:p.tip&&{i:p.tip.i,good:p.tip.good,ok:S.phase==='result'?p.tip.ok:undefined}}};
 }
 function send(id,m){const c=conns[id];if(c&&c.open)try{c.send(JSON.stringify(m))}catch(e){}}
@@ -1805,7 +1811,7 @@ const tell=m=>isHost?act(HOST,m):link&&link.open?link.send(JSON.stringify(m)):to
 let CARD_NOW=null,waitV=null,V=null,isHost=false,key='',endAt=0,raceT0=0,copied=false;
 
 const blank=()=>[[],[],[],[],[]];
-const ui={ty:'win',mode:'normal',cols:blank(),col:0,multi:false,amt:0,aim:null,msg:'',busy:false,name:store.get('gd_name')||'',horse:'',rider:'',join:'',set:Object.assign({chaos:1,winMode:'coins',route:-1,wet:-1,minH:8,maxH:18,races:8,time:120,coins:10000,dbl:true,rule:'game'},store.get('gd_set2')||{})};
+const ui={ty:'win',mode:'normal',cols:blank(),col:0,multi:false,amt:0,aim:null,msg:'',busy:false,name:store.get('gd_name')||'',horse:'',rider:'',join:'',set:Object.assign({chaos:1,purse:true,winMode:'coins',route:-1,wet:-1,minH:8,maxH:18,races:8,time:120,coins:10000,dbl:true,rule:'game'},store.get('gd_set2')||{})};
 function onView(v){
   if(v.no){const c=CARD_NOW;if(!c||c.key!==v.ck){waitV=v;return}waitV=null;Object.assign(v,{runs:c.runs,odds:c.odds,course:c.course,len:c.len,mult:c.mult,w5:c.w5})}
   const nk=v.phase+v.no,old=V;endAt=Date.now()+v.left;
@@ -1821,7 +1827,7 @@ function onView(v){
   render();
 }
 const championships={
- coins:['累計金額','最後に持っているコインの合計。馬券代とカード代も反映します。'],
+ coins:['累計金額','最後に持っているコインの合計。馬券代・カード代・馬主賞金も反映します。'],
  shot:['一撃金額','馬券1点の最高払戻額。ボックスや応援馬券も1点ずつ比較します。'],
  gain:['1レース最高利益','1レースの払戻額から馬券代を引いた利益の最高額。マイナスは0枚扱いです。'],
  hits:['的中レース数','1点でも当たったレースの数。同じレースで何点的中しても1回です。']
@@ -1836,7 +1842,7 @@ function rankList(delta){
  return '<div class="rank scoreboard">'+ranked().map((p,i)=>{
   if(prev!==raceScore(p)){rank=i+1;prev=raceScore(p)}
   return '<div class="'+(p.id===V.me.id?'me':'')+'"><b>'+rank+'位</b><span>'+esc(p.name)+(p.on?'':'（切断）')+(p.coins<CFG.MIN?' <small>破産</small>':'')+'</span><b>'+scoreText(p)+'</b>'+
-   '<small>'+(contest()==='coins'?'':'所持 '+yen(p.coins)+'枚　')+(delta?'今回の収支 <strong class="'+(p.delta>0?'up':p.delta<0?'dn':'mut')+'">'+(p.delta>0?'+':'')+yen(p.delta)+'枚</strong>':'')+'</small></div>'
+   '<small>'+(contest()==='coins'?'':'所持 '+yen(p.coins)+'枚　')+(delta&&p.prize?'馬主賞金 +'+yen(p.prize)+'枚　':'')+(delta?'今回の収支 <strong class="'+(p.delta>0?'up':p.delta<0?'dn':'mut')+'">'+(p.delta>0?'+':'')+yen(p.delta)+'枚</strong>':'')+'</small></div>'
  }).join('')+'</div>'
 }
 const votingSeconds=t=>Math.max(60,Math.min(600,Math.round(Number(t))||120));
@@ -1860,6 +1866,10 @@ function intensity7(s){
  return '<section class="intensity7"><h3>レースの荒れやすさ</h3><div class="levels7">'+volatility.map((v,i)=>'<button style="--tone:'+v.color+'" aria-pressed="'+(v===m)+'" '+(isHost?'data-a="chaos:'+i+'"':'disabled')+'>'+v.name+'</button>').join('')+'</div><p style="--tone:'+m.color+'"><b>各馬のイベント発生率 '+chance7(m)+'</b>　'+m.note+'</p></section>'
 }
 
+function purse7(s){
+ const on=purseOn(s),text=on?'自分の馬が3着以内に入ると、'+prizeText(s)+'。':'自分の馬が勝っても、賞金は出ません。';
+ return '<section class="intensity7"><h3>馬主賞金</h3>'+(isHost?'<div class="levels7 purse7"><button style="--tone:#0b7a5c" aria-pressed="'+on+'" data-a="purse:1">あり</button><button style="--tone:#5a6b82" aria-pressed="'+!on+'" data-a="purse:0">なし</button></div>':'')+'<p>'+(isHost?'':'<b style="--tone:'+(on?'#0b7a5c':'#5a6b82')+'">'+(on?'あり':'なし')+'</b>　')+text+'</p></section>'
+}
 function formatLobby(){
  const s=V.set,chosen=contest(),options=(id,label,k,max,min,unit)=>isHost?
   '<label>'+label+'<select id="'+id+'" data-room="'+k+'">'+Array.from({length:max-min+1},(_,j)=>'<option value="'+(j+min)+'" '+(s[k]===j+min?'selected':'')+'>'+(j+min)+unit+'</option>').join('')+'</select></label>':
@@ -1867,7 +1877,7 @@ function formatLobby(){
  return '<section class="panel format6"><div class="f6title"><h2>ゲーム設定</h2><small>'+(isHost?'ホストが変更できます':'ホストが設定中')+'</small></div>'+
  '<div class="f6fields">'+options('lmin','最少出走馬数','minH',18,3,'頭')+options('lmax','最多出走馬数','maxH',18,3,'頭')+options('lraces','レース数','races',99,1,'レース')+timePicker7(s,'lVote',isHost)+'</div>'+
  '<p class="f6tip">'+(s.minH===s.maxH?'全レース '+s.minH+'頭固定':'最少と最多を同じにすると頭数を固定できます。')+(s.minH<8?'<br>7頭以下は複勝が2着まで。4頭以下は複勝・応援、3頭はワイド・3連複も発売されません。':'')+'</p>'+
- intensity7(s)+'<h3>1位の条件</h3><div class="f6choices">'+Object.entries(championships).map(([key,[label,desc]],i)=>'<button '+(isHost?'data-a="goal:'+key+'"':'disabled')+' aria-pressed="'+(key===chosen)+'"><b><i>'+(key===chosen?'✓':'')+'</i>'+label+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
+ intensity7(s)+purse7(s)+'<h3>1位の条件</h3><div class="f6choices">'+Object.entries(championships).map(([key,[label,desc]],i)=>'<button '+(isHost?'data-a="goal:'+key+'"':'disabled')+' aria-pressed="'+(key===chosen)+'"><b><i>'+(key===chosen?'✓':'')+'</i>'+label+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
  '<p class="f6tip">同点の場合は同順位です。'+(s.races>=5?'WIN5は最終レースで精算します。':'5レース以上でWIN5が登場します。')+'</p>'+
  '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ '+(s.rule==='none'?'カードなし':'カードは1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚')+'</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
 }
@@ -2324,7 +2334,7 @@ function betRail(m,b,k,w5ok,n,L,pt,cost,mx,colN,multi){
  <div class="amounts">${[100,1000,5000].map(x=>`<button data-a="amt:${x}" id="a${x}">+${yen(x)}</button>`).join('')}<button data-a="amt:half" id="ah">半分</button><button data-a="amt:all" id="aa">全部</button><button data-a="amt:0" id="a0">リセット</button></div></div>
  <section class="receipt"><div><span>${pt}点 ${L.length?'・'+oddsText(L):''}</span><b>合計 ${yen(cost)}枚</b></div><div><span>${mk.on?'1口の最高払戻':'最高払戻'}</span><strong>${mx?yen(mx)+'枚':'—'}</strong></div></section>
  <button class="commit" data-a="buy" id="buy" ${pt&&ui.amt>=CFG.MIN&&cost<=m.coins&&!mk.wait&&(!mk.on||mk.picks.length<=mkLeft())?'':'disabled'}>${mk.wait?'購入処理中…':mk.on&&mk.picks.length>mkLeft()?'購入可能な口数を超えています':cost>m.coins?'コインが足りません':!pt?'買い目を選択':ui.amt<CFG.MIN?(m.coins<pt*CFG.MIN?'コインが足りません':'金額を選択'):yen(cost)+'枚で購入する'}</button>`:
- `<p class="locked">${m.ready?'購入を確定しました。発走をお待ちください。':'コインがなくなりました。ここからは観戦です。'}</p>`}
+ `<p class="locked">${m.ready?'購入を確定しました。発走をお待ちください。':purseOn(V.set)?'コインがなくなりました。自分の馬が3着以内に入ると、賞金で復帰できます。':'コインがなくなりました。ここからは観戦です。'}</p>`}
  <button class="confirm" data-a="ready" id="rd">${m.ready?'確定をやめる':bought?'購入を確定して発走を待つ':'買わずに見る'}</button>
 </div></aside>`
 }
@@ -2375,7 +2385,7 @@ function vResult(){
   const f=V.set.races-4,w5=last&&V.w5?`<b>WIN5</b><span>${V.w5.map((x,i)=>num(V.winners[f+i],x.runs.length)).join(' ')}</span><b>${yen(Math.round(w5od(V.w5.map((_,i)=>V.winners[f+i]),V.w5)))}倍</b>`:'';
   const gap=Math.max(0,Math.round(1000*(V.race.clock||1)*(V.race.fin[o[1]]-V.race.fin[o[0]]))/1000);
   return`<main class="wrap"><div class="verdict"><b>${gap<=.1?'大接戦！':gap>=1?'圧勝！':gap<=.35?'接戦を制した！':'堂々の勝利！'}</b>　1着タイム ${showTime(V.race.fin[o[0]]*(V.race.clock||1))}　／　2着との差 ${gap.toFixed(3)}秒${V.race.at200?'<span>残り200mで'+V.race.at200+'位 → 1着</span>':''}</div><div class="pod">${pod(1,'')}${pod(0,'st1')}${pod(2,'')}</div>
-  <div class="two"><section class="panel"><h2 class="${me.delta>0?'up':me.delta<0?'dn':''}" style="font-size:32px">${me.delta>0?'+':''}${yen(me.delta)}枚</h2>${m.coins<CFG.MIN&&!last?'<p><b>破産しました。ここからは観戦です。</b></p>':''}
+  <div class="two"><section class="panel"><h2 class="${me.delta>0?'up':me.delta<0?'dn':''}" style="font-size:32px">${me.delta>0?'+':''}${yen(me.delta)}枚</h2>${me.prize?`<p class="ownerWin"><b>馬主賞金　+${yen(me.prize)}枚</b>　${esc(R.find(x=>x.owner===m.id)?.name||'自分の馬')}が${o.findIndex(i=>R[i].owner===m.id)+1}着！</p>`:''}${m.coins<CFG.MIN&&!last?'<p><b>破産しました。'+(purseOn(V.set)?'自分の馬が3着以内に入ると、賞金で復帰できます。':'ここからは観戦です。')+'</b></p>':''}
    <div class="tks">${m.bets.map(b=>tkt(b,`<b class="sp">${b.pay?'払い戻し '+yen(b.pay):'はずれ'}</b>`)).join('')+w5tk()||'<p class="mut">このレースは見学でした</p>'}</div>
    ${m.tip?`<p style="margin-top:12px"><b>ウワサの答え</b>　${m.tip.i+1}番は「${COND[V.cond[m.tip.i]]}」。${m.tip.ok?'本当でした':'ウソでした'}</p>`:''}
    ${V.sab&&V.sab.length?`<h3 style="margin-top:18px">使われたカード</h3>${V.sab.map(s=>`<p style="margin-top:6px"><b>${esc(s.by)}</b>　${CARD[s.k].n} → ${s.k==='gold'?'払戻2倍':s.i+1+'番 '+esc(R[s.i].name)}</p>`).join('')}`:''}</section>
@@ -2510,7 +2520,7 @@ function honors(list){
  const top=(name,value,text,min)=>{const best=Math.max(...list.map(value));if(best>=min)for(const p of list)if(value(p)===best)got.get(p.id).push([name,text(p,best)])};
  for(const p of list)if(rank(p)===1&&score(p)>0)got.get(p.id).push(['ダービー王','頂点に立った勝負師']);
  top('大穴ハンター',p=>st(p).od,(p,v)=>v.toLocaleString('ja-JP')+'倍を的中',10);
- top('名馬主',p=>st(p).wins,(p,v)=>'自分の馬が'+v+'勝',1);
+ top('名馬主',p=>st(p).wins,(p,v)=>'自分の馬が'+v+'勝'+(st(p).prize?'、賞金'+yen(st(p).prize)+'枚':''),1);
  top('逆転の星',p=>st(p).low-rank(p),(p)=>st(p).low+'位から'+rank(p)+'位へ',2);
  top('的中マスター',p=>st(p).hits,(p,v)=>v+'レースで的中',2);
  top('爆死王',p=>-st(p).worst,(p,v)=>'1レースで −'+yen(v)+'枚',1);
@@ -3528,6 +3538,7 @@ const roomActions={
   for(const id of Object.keys(conns))send(id,{t:'removed',burst:true,msg:'ホストが部屋を解散しました。'});
   leaveRoom('部屋を解散しました。',850);roomBurst()
  },
+ purse(k){saveRoomSettings({purse:k==='1'})},
  chaos(k){if(isHost&&volatility[+k])saveRoomSettings({chaos:+k})},
  goal(k){if(Object.hasOwn(championships,k))saveRoomSettings({winMode:k})},
  lobbySettings(){
@@ -4027,17 +4038,30 @@ function raceGraph7(g){
 }
 
 
+// 12頭立て・160組のメンバーを各160回、計25,600レースで測った勝率（妨害カードなし）
+const rumorRates7={cond:[4.7,6,7.8,10.1,13],fav:[27.6,32.1,23.2],avg:[8.3,10.3,6.6],mode:[['堅実',43,36],['通常',32,23],['波乱',29,20],['大荒れ',25,16],['PANIC',22,13]]};
+function rumor7(){
+ const g=rumorRates7,row=(name,v,max,cls='')=>`<div class="rRow7 ${cls}"><b>${name}</b><i><em style="width:${100*v/max}%"></em></i><strong>${v}％</strong></div>`;
+ return `<section id="g7rumor" class="sec7"><h3>耳より情報（ウワサ）の影響度</h3><p>投票中に1人1つ届く、馬の調子の情報です。<b>80％は本当、20％はウソ</b>。レースの後に答え合わせができます。</p>
+ <div class="gbSplit"><div class="gbPanel"><h3>情報を聞いたら、勝率はどう変わる？</h3><p>ウソの20％も含めた、実際の勝率です。</p>
+ <h4>1番人気の馬</h4>${row('情報なし',g.fav[0],35)}${row('「良い」',g.fav[1],35,'good')}${row('「悪い」',g.fav[2],35,'bad')}
+ <h4>平均的な馬</h4>${row('情報なし',g.avg[0],35)}${row('「良い」',g.avg[1],35,'good')}${row('「悪い」',g.avg[2],35,'bad')}</div>
+ <div class="gbPanel"><h3>調子そのものの影響</h3><p>平均的な馬の勝率。絶好調は、絶不調の約3倍勝ちます。</p>${COND.map((n,i)=>row(n,g.cond[i],15,i>2?'good':i<2?'bad':'')).join('')}
+ <h3>荒れやすさ別（1番人気の勝率）</h3><table class="gTable"><thead><tr><th>設定</th><th>「良い」</th><th>「悪い」</th></tr></thead><tbody>${g.mode.map(([n,a,b])=>`<tr><th>${n}</th><td>約${a}％</td><td>約${b}％</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="gNote"><b>使い方</b>　オッズは、調子を知らない状態で計算しています。そのため「良い」と聞いた馬は、倍率のわりに勝ちやすくなります。ただし5回に1回はウソなので、全額を賭けるのは危険です。人に教えても、だましてもOKです。</div>
+ <p class="gSource">12頭立てで各設定25,600レースを試走した結果です。カードは使っていません。勝率の表は「通常」の値です。</p></section>`
+}
 function events7(){
  const events=[['fire','覚醒','約3秒かけて加速。最大で速さ1.45倍。','2/6'],['wind','追い風','約4秒かけて加速。最大で速さ1.25倍。','1/6'],['trip','つまずき','約3秒間、最大で速さが60％に。','1/6'],['nap','居眠り','約4秒間、最大で速さが50％に。','1/6'],['look','よそ見','約3秒間、最大で速さが65％に。','1/6']];
  const item=(k,n,d,r='')=>`<div class="gEffect ${['wind','fire'].includes(k)?'boost':''}"><i>${glyph7(k)}</i><div><b>${n}</b><p>${d}</p></div><strong>${r}</strong></div>`;
- return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが使うカードがあります。')+`<div class="gbSplit">
+ return lead7('RACE EVENTS','何が起きるかわからない！','自然に起きるイベントと、プレイヤーが使うカード、馬の調子のウワサがあります。')+`<div class="jump7" style="grid-template-columns:1fr">${gButton('jump:rumor','耳より情報（ウワサ）の影響度を見る')}</div><div class="gbSplit">
  <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。レース中は、土煙が加速、「ガーン！」が失速の合図です。</p>
  <div class="gOddsbar"><b>追い風・覚醒　50％</b><b>失速　50％</b></div>
  ${events.map(a=>item(...a)).join('')}</div>
  <div class="gbPanel"><h3>カードは2種類</h3><p>レース結果画面の「カードの店」で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まり、「カードなし」にもできます。ワープ穴が発動すると、カメラと実況がその馬に切り替わります。</p>
  ${Object.keys(CARD).map(k=>item(k,CARD[k].n,CARD[k].d.replaceAll('体','頭')+'。',yen(CARD[k].c)+'枚')).join('')}
  <p><b>ワープ穴の例</b>　1番人気に使うと、勝率は約28％から約3％まで下がります。</p><p><b>ゴールデン馬券の例</b>　単勝5.2倍を1,000枚当てると、5,200枚が10,400枚に。最終レースの配当2倍とも重なります。買う前でも買った後でも使えます。</p></div></div>
- <div class="gNote"><b>耳より情報の信頼度は80％。</b> 調子は絶不調・不調・普通・好調・絶好調の5段階。「調子が良い」「悪い」のヒントが各プレイヤーに届きます。誰の情報も必ず当たるとは限りません。</div>`
+ ${rumor7()}`
 }
 const modeRates7=[[2810,752,108],[2000,1405,255],[1686,1772,382],[1425,2153,566],[1227,2472,768]];
 const pct7=n=>(n/66).toFixed(1)+'%';
