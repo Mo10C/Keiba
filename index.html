@@ -710,6 +710,38 @@ body:has(.wallet) #toast{top:62px;border:1px solid #9fe9cf;background:#05584c;bo
 .steps7 b:before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffd931;font-size:14px}
 #fieldbook .try7{display:grid;grid-template-columns:repeat(4,1fr)}
 @media(max-width:760px){.tGrid7,.wGrid7{grid-template-columns:minmax(0,1fr)}.steps7{grid-template-columns:minmax(0,1fr)}.frames7{grid-template-columns:repeat(4,1fr)}.jump7{gap:5px}#fieldbook .jump7 button{padding:5px 2px;font-size:12px}.result7{padding:9px 11px;gap:5px 11px;font-size:13px}.result7 small{font-size:11px}.result7>b{width:100%}.tCard7,.wCard7{padding:13px 12px}}
+#flowAll{position:fixed;inset:62px 0 34vh;z-index:28;pointer-events:none;overflow:hidden}#flowRace{position:absolute;inset:17% 0 19%;pointer-events:none;overflow:hidden}
+.flow{position:absolute;left:0;top:0;white-space:nowrap;display:flex;align-items:center;gap:7px;padding:2px 0;will-change:transform;line-height:1.3}
+.flow small{font:800 12px sans-serif;color:#fff;background:hsl(var(--h) 62% 34%);border-radius:5px;padding:2px 7px}
+.flow b{font:900 clamp(18px,2.3vw,30px)/1.3 "Yu Gothic UI","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;color:#fff;-webkit-text-stroke:.2em #0b1a33;paint-order:stroke fill}
+.flow.stamp b{font:400 clamp(21px,2.9vw,38px)/1.2 "Dela Gothic One",sans-serif;color:hsl(var(--h) 100% 74%)}.flow.mine b{text-decoration:underline;text-decoration-color:#ffe03c;text-underline-offset:.22em;text-decoration-thickness:3px}
+#chat{position:fixed;right:14px;bottom:14px;z-index:29;width:min(400px,calc(100vw - 20px));display:grid;justify-items:end}#chat[hidden]{display:none}
+#chatPill{background:#0d2f63;color:#fff;border:2px solid #fff;border-radius:99px;box-shadow:0 5px 18px #04173355;min-height:46px;padding:6px 20px}#chatPill:hover{background:#1656ae}
+#chatNew{background:#f0384f;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:4px}
+#chat.open #chatPill{display:none}#chatBox{display:none;width:100%;background:#fff;border:1px solid #bcd0e8;border-radius:16px;box-shadow:0 12px 40px #06204a55;padding:10px 12px}#chat.open #chatBox{display:grid;gap:8px}
+.cHead{display:flex;align-items:center;gap:6px}.cHead>b{flex:1}#chatBox .cHead button{min-height:32px;padding:3px 10px;font-size:12px}#chatFlow[aria-pressed=true]{background:#dff6ee;color:#05654d}
+#chatLog{height:min(30vh,210px);overflow:auto;overscroll-behavior:contain;background:#f3f7fc;border-radius:10px;padding:8px 10px;font-size:14px}#chatLog p{overflow-wrap:anywhere;line-height:1.5}#chatLog p+p{margin-top:3px}#chatLog b{color:hsl(var(--h) 62% 34%);margin-right:8px}#chatLog .st7{font-family:"Dela Gothic One",sans-serif}
+.cStamps{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}#chatBox .cStamps button{flex:none;min-height:38px;padding:4px 11px;font-size:14px;background:#fff7d6;border-color:#eed37a;white-space:nowrap}#chatBox .cStamps button.sent{background:#ffd931;transform:scale(1.08)}
+#chatForm{display:grid;grid-template-columns:1fr auto;gap:7px}#chatForm input{min-height:44px;margin:0}#chatForm button{min-height:44px}
+#chat.racing.open{right:auto;left:50%;transform:translateX(-50%);bottom:8px;width:min(1000px,calc(100vw - 16px))}
+#chat.racing.open #chatBox{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;align-items:center;padding:8px 10px}#chat.racing #chatLog{display:none}#chat.racing .cHead{order:3}#chat.racing .cHead>b{display:none}
+body.hasChat .wrap{padding-bottom:78px}body.hasChat header .wrap,body.hasChat .slip .wrap{padding-bottom:8px}
+@media(min-width:761px){body.chatOpen .tv .screen{height:clamp(300px,min(56vw,100svh - 338px),885px)}}
+@media(max-width:760px){#chat{right:10px;bottom:10px}#chatPill{min-height:42px;padding:4px 15px;font-size:14px}#chat.racing.open #chatBox{grid-template-columns:1fr;gap:6px}#chat.racing .cHead{order:0;justify-content:flex-end}#chat.racing .cHead button{min-height:28px}body.hasChat .racewrap{padding-bottom:190px}}
+.party{max-width:1080px}.pStage{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#2d6fd0,#0c2a5c 58%,#061533);border-radius:20px;padding:22px 14px 24px;margin-bottom:16px}
+.pStage h2{font-size:clamp(28px,4.4vw,46px);color:#ffe24a}.pRule{color:#cfe1ff;font-size:14px;margin-top:4px}
+.pPod{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:clamp(6px,1.4vw,16px);max-width:760px;margin:14px auto 0}
+.pStep{display:grid;justify-items:center;animation:pUp .7s cubic-bezier(.2,1.5,.5,1) both}.pStep img{width:min(100%,170px)}.pStep.s1 img{width:min(100%,220px)}
+.pStep>strong{font-size:clamp(15px,2.1vw,23px);overflow-wrap:anywhere;line-height:1.25}.pStep>small{color:#cfe1ff;font-size:12px}
+.pBlock{width:100%;margin-top:8px;border-radius:12px 12px 0 0;display:grid;align-content:start;padding:10px 4px;color:#14284a}.pBlock b{font:400 clamp(20px,3vw,34px)/1.2 "Dela Gothic One",sans-serif}.pBlock span{font-weight:900;font-size:clamp(13px,1.7vw,18px)}
+.s1 .pBlock{height:150px;background:linear-gradient(#ffe773,#f7b711)}.s2 .pBlock{height:108px;background:linear-gradient(#f3f7fb,#aebccc)}.s3 .pBlock{height:82px;background:linear-gradient(#f6c59b,#c87f45)}
+.pWin{font:400 clamp(20px,3.4vw,38px)/1.35 "Dela Gothic One",sans-serif;color:#ffe24a;margin-top:16px;overflow-wrap:anywhere;animation:pUp .6s both}
+.pBits{position:absolute;inset:0;pointer-events:none}.pBits i{position:absolute;top:-16px;width:9px;height:14px;background:var(--c);animation:pFall var(--d) linear 3 both}
+.pTitles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}.pTitles article{border:1px solid #d5e1f0;border-radius:13px;padding:12px 14px;background:#f8fbff;animation:pUp .5s both}.pTitles article.me{background:#fff6cf;border-color:#edc84f}
+.pTitles article>div{display:flex;gap:9px;align-items:baseline}.pTitles article>div b{color:#1156ae}.pTitles article>div strong{overflow-wrap:anywhere}
+.pTitles p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;margin-top:5px;font-size:13px;color:#4a6180}.pTitles em{font-style:normal;font-weight:900;color:#14284a}.pTitles .main7 em{font:400 20px "Dela Gothic One",sans-serif;color:#c22a3a}
+@keyframes pUp{from{opacity:0;transform:translateY(46px) scale(.9)}}@keyframes pFall{from{transform:translateY(-20px)}to{transform:translateY(620px) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.pStep,.pWin,.pTitles article{animation:none}}
 .lobbyBar{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:-6px 0 14px;padding:10px;background:#fff;border:1px solid #cddcef;border-radius:14px;box-shadow:0 6px 18px #0b2a5222}
 .lobbyBar>b{grid-column:1/-1;text-align:center;padding:8px}.lobbyBar .go{min-height:50px;font-size:18px}
 @media(max-width:630px){.lobbyBar{grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}.lobbyBar .go{grid-column:1/-1;min-height:46px}.lobbyBar button:not(.go){padding:6px 2px;font-size:13px;min-height:40px}}
@@ -1469,13 +1501,13 @@ const betDesc=(ty,n)=>ty==='place'&&placeTop(n)===2?'2着以内に入る1体（7
 function winKeys(ty,o,n){if(!onSale(ty,n))return[];const[a,b,c]=o,K=(...x)=>keyOf(ty,x);return ty==='win'?[K(a)]:ty==='place'?o.slice(0,placeTop(n)).map(x=>K(x)):ty==='waku'?[K(frameOf(a,n),frameOf(b,n))]:ty==='quin'||ty==='exac'?[K(a,b)]:ty==='wide'?[K(a,b),K(a,c),K(b,c)]:[K(a,b,c)]}
 // 通常券のオッズは小数1桁。整数で乗算してから端数を切り捨てる。
 const payout7=(stake,odds)=>Math.floor(stake*Math.round(odds*10)/10);
-function settle(b,o,n,odds,p){const mul=p?.gold?2:1,have=new Set(expand(b,n));let g=0;for(const t of b.ty==='ouen'?['win','place']:[b.ty])for(const k of winKeys(t,o,n))if(have.has(k)){const pay=payout7(b.amt,odds[t][k]*mul);g+=pay;if(p)p.shot=Math.max(p.shot||0,pay)}return g}
+function settle(b,o,n,odds,p){const mul=p?.gold?2:1,have=new Set(expand(b,n));let g=0;for(const t of b.ty==='ouen'?['win','place']:[b.ty])for(const k of winKeys(t,o,n))if(have.has(k)){const pay=payout7(b.amt,odds[t][k]*mul);g+=pay;if(p){p.shot=Math.max(p.shot||0,pay);(p.st??=freshStat()).od=Math.max(p.st.od,odds[t][k]*mul)}}return g}
 const w5od=(cols1,w5)=>Math.min(100000,Math.max(1.1,cols1.reduce((a,x,i)=>a*w5[i].win[x]/CFG.RETURN,CFG.RETURN)));
 
 /* ===== 進行役（部屋主のブラウザで動く） ===== */
 let S=null,conns={},peer=null,hostTick=null,solo=false;
 let HOST='host';
-const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,on:true,seen:Date.now(),tip:null});
+const newPlayer=(id,name,cpu)=>({id,name,cpu:!!cpu,coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat(),on:true,seen:Date.now(),tip:null});
 function newRoom(code,name,set){S={code,set,gid:seed(),phase:'lobby',no:0,players:[],end:0,sab:[],w5:null,winners:{}};S.players.push(newPlayer(HOST,name))}
 function clean(s){return String(s||'').replace(/\s+/g,' ').trim().slice(0,12)||'ななし'}
 function uniq(name){let n=name,i=2;while(S.players.some(p=>p.name===n))n=name.slice(0,10)+i++;return n}
@@ -1545,7 +1577,7 @@ function useCard(p,i){
 }
 const isReady=p=>p.ready||broke(p)&&!p.bets.length&&!p.card;
 function act(id,m){
-  const p=S.players.find(x=>x.id===id);if(!p||!m)return;let err='';
+  const p=S.players.find(x=>x.id===id);if(!p||!m)return;if(m.t==='say')return relaySay(p,m);let err='';
   if(m.t==='oddsbet')err=placeOdds(p,m);else if(m.t==='bet')err=placeBet(p,m);
   else if(m.t==='unbet'){const L=m.w?p.w5:p.bets,b=L[m.i];if(S.phase!=='bet'||p.ready||!b||(m.ck&&m.ck!==cardKey())||(m.serial!=null&&m.serial!==b.serial)||m.w&&S.no!==S.set.races-4)return;p.coins+=b.cost;L.splice(m.i,1)}
   else if(m.t==='buycard')err=buyCard(p,m.k);
@@ -1565,13 +1597,13 @@ function showResult(){
     p.coins+=g;p.delta=g-b;const w5Cost=S.w5?p.w5.reduce((a,x)=>a+x.cost,0):0;
     const profit=p.delta+(S.no===from?w5Cost:0)-(last?w5Cost:0);
     p.best=Math.max(p.best,profit);p.gain=p.best;p.hits=(p.hits||0)+(g>0?1:0);p.ready=p.cpu;}
-  S.phase='result';
+  noteStats();S.phase='result';cpuCheer(p=>p.delta>0?[4,5,3]:p.delta<0?[6,7,8]:[9]);
   if(!last)for(const p of S.players)if(p.cpu&&!p.card&&Math.random()<.35){const k=pick(Math.random,Object.keys(CARD));if(price(k)*1.5<p.coins)buyCard(p,k)}
   push();
 }
 const allBroke=()=>S.players.every(p=>broke(p)&&!(S.w5&&p.w5.length));
-function next(){if(S.no>=S.set.races||allBroke()){S.phase='final';push()}else{const b=$('#nx');if(b){b.disabled=true;b.textContent='準備中…'}prepareField()}}
-function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0});push()}
+function next(){if(S.no>=S.set.races||allBroke()){S.phase='final';push();cpuCheer(()=>[9,5,4],.8)}else{const b=$('#nx');if(b){b.disabled=true;b.textContent='準備中…'}prepareField()}}
+function again(){S.phase='lobby';S.no=0;S.race=null;S.w5=null;S.gid=seed();for(const p of S.players)Object.assign(p,{coins:S.set.coins,bets:[],w5:[],card:null,used:0,gold:false,ready:false,delta:0,best:0,gain:0,shot:0,hits:0,st:freshStat()});push()}
 /* 出走表とオッズは大きいので、1レースに1回だけ送る */
 const cardKey=()=>S.gid+':'+S.no;
 const cardFor=()=>({t:'card',key:cardKey(),runs:S.runs,odds:S.odds,course:S.course,len:S.len,mult:S.mult,w5:S.w5});
@@ -1580,13 +1612,13 @@ function viewFor(p){
   return{t:'view',owner:S.owner,code:S.code,phase:S.phase,no:S.no,set:S.set,ck:cardKey(),left:S.end-now,since:now-S.t0,
     race:S.phase==='race'?S.race:S.phase==='result'?{order:S.race.order,fin:S.race.fin,at200:S.race.at200,clock:S.race.clock}:null,cond:S.phase==='result'?S.cond:null,
     sabN:S.sab.filter(x=>x.k==='warp').length,sab:S.phase==='result'?S.sab:null,winners:S.winners,allBroke:S.phase==='result'&&allBroke(),
-    players:S.players.map(x=>({id:x.id,name:x.name,horse:x.horse,rider:x.rider,cpu:x.cpu,on:x.on||x.cpu,ready:x.ready,coins:S.phase==='bet'&&x!==p?x.coins+[...x.bets,...(S.no===S.set.races-4?x.w5:[])].reduce((a,b)=>a+b.cost,0):x.coins,delta:x.delta,best:x.best,shot:x.shot||0,gain:x.gain??x.best,hits:x.hits||0,bets:open?x.bets:[],w5:open?x.w5:[]})),
+    players:S.players.map(x=>({id:x.id,name:x.name,horse:x.horse,rider:x.rider,cpu:x.cpu,on:x.on||x.cpu,ready:x.ready,coins:S.phase==='bet'&&x!==p?x.coins+[...x.bets,...(S.no===S.set.races-4?x.w5:[])].reduce((a,b)=>a+b.cost,0):x.coins,delta:x.delta,best:x.best,shot:x.shot||0,gain:x.gain??x.best,hits:x.hits||0,st:S.phase==='final'?x.st:undefined,bets:open?x.bets:[],w5:open?x.w5:[]})),
     me:{id:p.id,coins:p.coins,bets:p.bets,w5:p.w5,card:p.card,used:p.used,gold:!!p.gold,ready:p.ready,tip:p.tip&&{i:p.tip.i,good:p.tip.good,ok:S.phase==='result'?p.tip.ok:undefined}}};
 }
 function send(id,m){const c=conns[id];if(c&&c.open)try{c.send(JSON.stringify(m))}catch(e){}}
 function push(){if(!solo)store.set('gd_room6',{at:Date.now(),S});for(const p of S.players){if(p.cpu)continue;if(p.id===HOST){if(S.no)CARD_NOW=cardFor();onView(viewFor(p))}else{const c=conns[p.id];if(S.no&&c&&c.open&&c.ck!==cardKey()){c.ck=cardKey();send(p.id,cardFor())}send(p.id,viewFor(p))}}}
 function startTick(){clearInterval(hostTick);hostTick=setInterval(()=>{
-  const now=Date.now();if(S.phase==='bet'&&now>=S.end)startRace();else if(S.phase==='race'&&now>=S.end)showResult();
+  const now=Date.now();if(S.phase==='bet'&&now>=S.end)startRace();else if(S.phase==='race'){if(now>=S.end)showResult();else if(now>S.t0+4000&&Math.random()<.035){const c=S.players.filter(p=>p.cpu);if(c.length)relaySay(pick(Math.random,c),{s:pick(Math.random,[0,0,1,2,3,3])})}}
   let ch=false;for(const p of S.players)if(p.id!==HOST&&!p.cpu){const on=!!conns[p.id]?.open&&now-p.seen<15000;if(on!==p.on){p.on=on;ch=true}}
   if(S.phase==='lobby'){const k=S.players.filter(p=>p.id===HOST||p.cpu||now-p.seen<50000);if(k.length!==S.players.length){S.players=k;ch=true}}
   if(ch)push()},250)}
@@ -1701,6 +1733,7 @@ async function openClient(){
     clearTimeout(to);joinInfo.lost=0;ui.busy=false;ui.msg='';onView(m)
    }else if(m.t==='card'){CARD_NOW=m;if(waitV)onView(waitV)}
    else if(m.t==='err'){if(m.odds)oddsError();toast(m.m)}
+   else if(m.t==='say')onSay(m);
    else if(m.t==='removed'){leaveRoom(m.msg);if(m.burst)roomBurst()}
    else if(m.t==='handoff')receiveTransfer(m,c)
    else if(m.t==='pause')freezeRoom('ホスト交代中…')
@@ -1782,6 +1815,7 @@ function onView(v){
   if(v.phase==='bet'&&!fresh)settleRequest(v);
   if(fresh){toast('');legNo=0;sortBy='no';sortDir=1;clearMarket(true);slot=-1;trayOpen=false;if(v.phase==="race"){watched=-1;camMode=calm?2:0}ui.cols=blank();ui.col=0;ui.amt=0;ui.aim=null;if(ui.ty==='win5'||v.runs&&!onSale(ui.ty,v.runs.length)){ui.ty='win';ui.mode='normal';ui.multi=false}scrollTo(0,0);if(v.phase==='bet')tune([523,659,784]);if(v.phase==='result'){const me=v.players.find(p=>p.id===v.me.id);tune(me.delta>0?[659,784,988,1319]:[330,294,262])}if(v.phase==='final')tune([523,523,523,659,784,0,659,784],.15);if(reading)toast('レースが始まるので、遊び方を閉じました')}
   else if(v.phase==='race')return;
+  else if(v.phase==='final'&&JSON.stringify(old.players)===JSON.stringify(v.players))return;
   // ほかの人の操作では、名簿と順位だけ書き換える（自分の操作中の画面を崩さない）
   else if((v.phase==='bet'||v.phase==='result')&&JSON.stringify(old.me)===JSON.stringify(v.me)){$('#ppl').innerHTML=people();if($('#rk'))$('#rk').innerHTML=rankList(true);return}
   render();
@@ -1865,6 +1899,7 @@ const bookIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="2
 function head(){const m=V.me;return`<header><div class="wrap"><h1>DERBY PANIC!</h1>${V.no?`<b>第${V.no}レース / 全${V.set.races}</b>`:''}<span class="coin">${yen(m.coins)}枚</span>${V.phase==='lobby'?'<button class="lobbyGuide" id="lobbyGuide" data-a="guide7">'+bookIcon+'遊び方</button>':''}${isHost&&!solo?'<button class="roomTools" data-a="management">部屋管理</button>':''}<button data-a="mute" id="mute">音 ${mute?'オフ':'オン'}</button></div>${walletMobile()}</header>`}
 const url=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
 function render(){
+  chatPhase();
   portraits();
   const railY=($('.betpanel .wallet')?$('.slipbody'):$('.betpanel'))?.scrollTop||0,heldY=$('#heldTickets')?.scrollTop||0,f=document.activeElement&&document.activeElement.id,app=$('#app');
   app.innerHTML=!V?vTop():(demo?'<header><div class="wrap"><h1>DERBY PANIC!</h1><b>デモレース</b><button id="mute" data-a="mute">音 '+(mute?'オフ':'オン')+'</button></div></header>':head())+{lobby:vLobby,bet:vBet,race:vRace,result:vResult,final:vFinal}[V.phase]();
@@ -2348,10 +2383,6 @@ function vResult(){
   ${vShop()}
   <div class="two"><section class="panel"><h3>配当</h3><div class="pay">${pays}${w5}</div></section><section class="panel"><h3>着順と調子</h3><div class="pay">${o.map((i,k)=>`<b>${k+1}着</b><span class="row" style="gap:6px;flex-wrap:nowrap">${num(i)}<span>${esc(R[i].name)}</span></span><span>${COND[V.cond[i]]}</span>`).join('')}</div></section></div></main>`}
 
-function vFinal(){const r=ranked(),w=r.filter(p=>raceScore(p)===raceScore(r[0])),b=[...V.players].sort((x,y)=>y.best-x.best)[0];return`<main class="wrap"><div class="win"><p><b>${ruleName()}　／　${w.length>1?"同率優勝":"優勝"}</b></p><h2>${w.map(p=>esc(p.name)).join('・')}</h2><p class="big" style="font-size:28px;margin-top:10px">${scoreText(r[0])}</p></div>
-  <section class="panel"><h3>最終順位　／　${ruleName()}</h3>${rankList(false)}${b&&b.best>0?`<p style="margin-top:14px"><b>1レースの最高もうけ</b>　${esc(b.name)}　+${yen(b.best)}枚</p>`:''}
-  <div class="row" style="margin-top:16px">${isHost?'<button class="go" data-a="again" id="ag">同じメンバーでもう一回</button>':'<b>もう一回遊ぶときは、このまま待っていてください</b>'}</div></section></main>`}
-
 /* ===== レースの絵 ===== */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fit(cv){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,w,h]}
@@ -2394,6 +2425,119 @@ function drawRace(cv){
   const s=rk.join();if(s!==lastLive||!$('#live').firstChild){lastLive=s;$('#live').innerHTML='<b>いまの順位</b>'+rk.map(x=>num(x)).join('')}
 }
 const heroRuns=Array.from({length:7},()=>makeRunner(seed())),heroC=COURSE[Math.floor(Math.random()*3)];
+/* ===== コメントと応援スタンプ（画面を右から左へ流れる） ===== */
+const stamps=['いけー！','差せ！','粘れ！','うおおお！','きたー！','神！','ガーン…','終わった…','WWW','おつ！']; // 並び順を変えず、うしろに足す
+const chat={open:false,log:[],unread:0,flow:store.get('dp_flow')!==false,lanes:[],sent:0,raceClosed:false};
+const saidAt=new Map();
+/* 部屋主が受け取り、全員に配る */
+function relaySay(p,m){
+ const now=Date.now(),last=saidAt.get(p.id)||0;if(now-last<700)return;
+ const out={t:'say',id:p.id,n:p.name};
+ if(Number.isInteger(m.s)&&m.s>=0&&m.s<stamps.length)out.s=m.s;
+ else{const text=[...String(m.text??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()].slice(0,30).join('');if(!text)return;out.text=text}
+ saidAt.set(p.id,now);
+ for(const x of S.players)if(x.id===HOST)onSay(out);else if(!x.cpu)send(x.id,out)
+}
+/* CPUもときどき応援する */
+function cpuCheer(list,chance=.5){for(const p of S.players)if(p.cpu&&Math.random()<chance){const gid=S.gid,phase=S.phase;setTimeout(()=>{if(S&&isHost&&S.gid===gid&&S.phase===phase&&S.players.includes(p))relaySay(p,{s:pick(Math.random,list(p))})},300+Math.random()*3500)}}
+const hue7=id=>{let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+function onSay(m){
+ if(!V||typeof m.n!=='string')return;
+ const stamp=Number.isInteger(m.s)&&stamps[m.s],text=stamp||String(m.text||'').slice(0,60);if(!text)return;
+ chat.log.push({n:m.n.slice(0,14),text,stamp:!!stamp,id:m.id});if(chat.log.length>80)chat.log.shift();
+ if(!chat.open&&m.id!==V.me.id)chat.unread++;
+ drawLog();if(chat.flow)flowSay(m,text,!!stamp)
+}
+function flowSay(m,text,stamp){
+ const box=V.phase==='race'&&$('#flowRace')||$('#flowAll');if(!box||document.hidden||box.childElementCount>70)return;
+ const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+ const el=document.createElement('div'),who=document.createElement('small'),body=document.createElement('b');
+ el.className='flow'+(stamp?' stamp':'')+(m.id===V.me.id?' mine':'');el.style.setProperty('--h',hue7(m.id));who.textContent=m.n;body.textContent=text;el.append(who,body);box.append(el);
+ const w=el.offsetWidth,h=el.offsetHeight,now=performance.now(),dur=calm?3500:Math.max(4200,Math.min(8000,W*5.2)),rows=Math.max(1,Math.floor(H/h));
+ if(chat.box!==box){chat.box=box;chat.lanes=[]}
+ // 前のコメントに追いつかない段を選ぶ。空きがなければ一番早く空く段へ
+ let lane=0,best=Infinity;for(let i=0;i<rows;i++){const L=chat.lanes[i]||{free:0,end:0},wait=Math.max(L.free-now,L.end-now-dur*W/(W+w),0);if(wait<best){best=wait;lane=i;if(!wait)break}}
+ chat.lanes[lane]={free:now+dur*(w+24)/(W+w),end:now+dur};el.style.top=lane*h+'px';
+ const a=calm?el.animate([{opacity:1},{opacity:1,offset:.85},{opacity:0}],{duration:dur}):el.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:dur,easing:'linear'});
+ if(calm)el.style.left='12px';a.onfinish=()=>el.remove()
+}
+function drawLog(){
+ const log=$('#chatLog');if(!log)return;const low=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+ log.replaceChildren(...(chat.log.length?chat.log.map(x=>{const p=document.createElement('p'),n=document.createElement('b'),s=document.createElement('span');p.style.setProperty('--h',hue7(x.id));n.textContent=x.n;s.textContent=x.text;if(x.stamp)s.className='st7';p.append(n,s);return p}):[Object.assign(document.createElement('p'),{textContent:'まだコメントはありません。',className:'mut'})]));
+ if(low)log.scrollTop=log.scrollHeight;
+ const u=$('#chatNew');u.textContent=chat.unread>9?'9+':chat.unread;u.hidden=!chat.unread
+}
+function setChat(open){chat.open=open;if(open)chat.unread=0;$('#chat').classList.toggle('open',open);$('#chatPill').setAttribute('aria-expanded',open);document.body.classList.toggle('chatOpen',open);drawLog();if(open)$('#chatLog').scrollTop=1e6}
+function chatPhase(){
+ const on=!!V&&!demo,el=$('#chat');el.hidden=!on;document.body.classList.toggle('hasChat',on);
+ if(!on){if(chat.log.length||chat.open){chat.log=[];chat.unread=0;setChat(false)}$('#flowAll').replaceChildren();chat.phase='';return}
+ el.classList.toggle('racing',V.phase==='race');
+ if(chat.phase!==V.phase){const was=chat.phase;chat.phase=V.phase;if(V.phase==='race'){$('#flowAll').replaceChildren();if(!chat.raceClosed)setChat(true)}else if(was==='race')setChat(false)}
+}
+function say(m){const now=Date.now();if(now-chat.sent<750)return false;chat.sent=now;tell({t:'say',...m});return true}
+{
+ const root=document.createElement('div');root.innerHTML=`<div id="flowAll" aria-hidden="true"></div><section id="chat" hidden aria-label="コメント">
+ <button id="chatPill" aria-expanded="false" aria-controls="chatBox">コメント <b id="chatNew" hidden></b></button>
+ <div id="chatBox"><div class="cHead"><b>コメント</b><button id="chatFlow" type="button"></button><button id="chatClose" type="button">閉じる</button></div>
+ <div id="chatLog" role="log" aria-live="off" tabindex="0"></div>
+ <div class="cStamps">${stamps.map((s,i)=>`<button type="button" data-stamp="${i}">${s}</button>`).join('')}</div>
+ <form id="chatForm"><input id="chatIn" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="コメントを流す（30文字まで）" aria-label="コメント"><button class="go">送る</button></form></div></section>`;
+ document.body.append(...root.children);
+ const flowText=()=>{$('#chatFlow').textContent='流れる表示 '+(chat.flow?'ON':'OFF');$('#chatFlow').setAttribute('aria-pressed',chat.flow)};flowText();
+ $('#chatPill').onclick=()=>{setChat(true);chat.raceClosed=false};
+ $('#chatClose').onclick=()=>{if(V?.phase==='race')chat.raceClosed=true;setChat(false)};
+ $('#chatFlow').onclick=()=>{chat.flow=!chat.flow;store.set('dp_flow',chat.flow);flowText();if(!chat.flow)document.querySelectorAll('.flow').forEach(x=>x.remove())};
+ $('.cStamps').onclick=e=>{const b=e.target.closest('[data-stamp]');if(b&&say({s:+b.dataset.stamp})){b.classList.add('sent');setTimeout(()=>b.classList.remove('sent'),700)}};
+ let typing=false;$('#chatIn').addEventListener('compositionstart',()=>typing=true);$('#chatIn').addEventListener('compositionend',()=>setTimeout(()=>typing=false));
+ $('#chatForm').onsubmit=e=>{e.preventDefault();const i=$('#chatIn'),text=i.value.trim();if(typing||!text)return;if(say({text}))i.value='';else toast('少し待ってから送ってください')}
+}
+
+/* ===== 表彰式 ===== */
+const freshStat=()=>({od:0,worst:0,hits:0,wins:0,pods:0,spent:0,low:0,shot:0});
+/* 部屋主がレースごとに記録する */
+function noteStats(){
+ const o=S.race.order,k=contest(S.set),score=p=>Number(p[k])||0;
+ for(const p of S.players){
+  const s=p.st??=freshStat(),paid=p.bets.some(b=>b.pay>0)||S.no>=S.set.races&&p.w5.some(b=>b.pay>0);
+  s.worst=Math.min(s.worst,p.delta);s.spent+=p.bets.reduce((a,b)=>a+b.cost,0)+(S.no===S.set.races-4?p.w5.reduce((a,b)=>a+b.cost,0):0);
+  if(paid)s.hits++;s.shot=Math.max(s.shot,p.shot||0);
+  const at=o.findIndex(i=>S.runs[i].owner===p.id);if(at===0)s.wins++;if(at>=0&&at<3)s.pods++;
+  s.low=Math.max(s.low,1+S.players.filter(x=>score(x)>score(p)).length)
+ }
+}
+function honors(list){
+ const st=p=>({...freshStat(),...p.st}),score=raceScore,rank=p=>1+list.filter(x=>score(x)>score(p)).length,got=new Map(list.map(p=>[p.id,[]]));
+ const top=(name,value,text,min)=>{const best=Math.max(...list.map(value));if(best>=min)for(const p of list)if(value(p)===best)got.get(p.id).push([name,text(p,best)])};
+ for(const p of list)if(rank(p)===1&&score(p)>0)got.get(p.id).push(['ダービー王','頂点に立った勝負師']);
+ top('大穴ハンター',p=>st(p).od,(p,v)=>v.toLocaleString('ja-JP')+'倍を的中',10);
+ top('名馬主',p=>st(p).wins,(p,v)=>'自分の馬が'+v+'勝',1);
+ top('逆転の星',p=>st(p).low-rank(p),(p)=>st(p).low+'位から'+rank(p)+'位へ',2);
+ top('的中マスター',p=>st(p).hits,(p,v)=>v+'レースで的中',2);
+ top('爆死王',p=>-st(p).worst,(p,v)=>'1レースで −'+yen(v)+'枚',1);
+ top('大盤振る舞い',p=>st(p).spent,(p,v)=>'合計'+yen(v)+'枚を投票',1);
+ // どの賞にも入らなかった人にも、戦い方に合った称号を付ける
+ for(const p of list){const g=got.get(p.id),s=st(p);if(g.length)continue;
+  g.push(!s.spent?['静かなる観客','馬券を買わずに見届けた']:p.coins<CFG.MIN?['伝説の全ツッパ','最後の1枚まで賭けた']:p.coins>V.set.coins?['勝ち越し名人','最初より'+yen(p.coins-V.set.coins)+'枚プラス']:s.pods?['相馬眼','自分の馬が'+s.pods+'回3着以内']:s.hits?['いぶし銀',s.hits+'レースで的中']:['夢追い人','当たらなくても夢は買えた'])
+ }
+ return got
+}
+let partyKey='',partyAt=0;
+function vFinal(){
+ const list=ranked(),got=honors(list),rank=p=>1+list.filter(x=>raceScore(x)>raceScore(p)).length;
+ if(partyKey!==V.ck){partyKey=V.ck;partyAt=Date.now()}
+ const gone=calm?99:(Date.now()-partyAt)/1000,at=s=>`style="animation-delay:${(s-gone).toFixed(2)}s"`;
+ const three=list.slice(0,3),runs=three.map((p,j)=>{const r=makeRunner(hue7(p.id)*7919+hue7(p.name));r.seed=hue7(V.ck+p.id)*100000+hue7(p.id)*100+j;r.name=p.horse||p.name;return r});
+ if(!failed&&!imgs[runs[0].seed])try{studio??=createStudio();studio.portraits({runs,ck:'party'+V.ck})}catch(e){console.warn('Party portrait',e)}
+ const delay=[5.4,3.4,1.6],spot=j=>{const p=three[j];if(!p)return'<div></div>';return`<div class="pStep s${j+1}" ${at(delay[j])}><img alt="" src="${face(runs[j])}"><strong>${esc(p.name)}</strong>${p.horse?`<small>${esc(p.horse)}</small>`:''}<div class="pBlock"><b>${rank(p)}位</b><span>${scoreText(p)}</span></div></div>`};
+ const first=list.filter(p=>rank(p)===1),b=[...V.players].sort((x,y)=>y.best-x.best)[0];
+ const bits=calm?'':Array.from({length:54},(_,i)=>`<i style="left:${(i*37.7)%100}%;--c:${['#ffcf18','#21dbc0','#f6496c','#5aacff','#fff'][i%5]};--d:${3.2+i%7*.4}s;animation-delay:${(5.5+i%18*.23-gone).toFixed(2)}s"></i>`).join('');
+ return`<main class="wrap party"><section class="pStage"><div class="pBits" aria-hidden="true">${bits}</div><h2>表彰式</h2><p class="pRule">${ruleName()}で勝負　全${V.no}レース</p>
+ <div class="pPod">${spot(1)}${spot(0)}${spot(2)}</div>
+ <p class="pWin" ${at(6)}>${first.length>1?'同率優勝':'優勝'}　${first.map(p=>esc(p.name)).join('・')}</p></section>
+ <section class="panel"><h3>みんなの称号</h3><div class="pTitles">${list.map((p,i)=>`<article class="${p.id===V.me.id?'me':''}" ${at(7.4+Math.min(i,19)*.28)}><div><b>${rank(p)}位</b><strong>${esc(p.name)}</strong></div>${got.get(p.id).slice(0,3).map(([n,t],j)=>`<p class="${j?'':'main7'}"><em>${n}</em><span>${t}</span></p>`).join('')}</article>`).join('')}</div></section>
+ <section class="panel" style="margin-top:16px"><h3>最終順位　／　${ruleName()}</h3>${rankList(false)}${b&&b.best>0?`<p style="margin-top:14px"><b>1レースの最高もうけ</b>　${esc(b.name)}　+${yen(b.best)}枚</p>`:''}
+ <div class="row" style="margin-top:16px">${isHost?'<button class="go" data-a="again" id="ag">同じメンバーでもう一回</button>':'<b>もう一回遊ぶときは、このまま待っていてください</b>'}</div></section></main>`
+}
 function drawHero(cv,now){const[c,W,H]=fit(cv),t=calm?.3:now/1000,top=H*.5,n=W<600?4:7;scene(c,W,H,heroC,1000+t*42,top,3);
   for(let i=0;i<n;i++){const x=W*((i*3%n)+.5)/n+Math.sin(t*.7+i*2)*20,y=H*(.7+.27*i/(n-1));c.save();c.translate(x,y);const s=H/330*(.95+i*.05);c.scale(s,s);draw(c,heroRuns[i].look,t+i*.4,!calm);c.restore()}}
 /* Derby 3D • 描画専用。シミュレーションの位置・時刻はホストのデータを使用 */
@@ -3452,7 +3596,7 @@ addEventListener('beforeunload',e=>{if(isHost&&!solo&&V&&V.phase!=='final')e.pre
 function television(){
  const flat=failed?' flat':'';
  return `<div id="tele" class="tv${flat}"><div class="screen"><canvas id="cv" role="img" aria-label="レースの様子"></canvas>
- <div id="broadcast"><canvas id="air" width="0" height="0" aria-hidden="true"></canvas><canvas id="fx" width="0" height="0" aria-hidden="true"></canvas><div class="tvtop"><div><b class="liveDot">${demo?'DEMO':'● LIVE'}</b><span class="trackname">${V.no}R　${COURSE[V.course].n}　${COURSE[V.course].state}・${COURSE[V.course].right?"右":"左"}</span></div><strong id="distance"></strong></div>
+ <div id="broadcast"><canvas id="air" width="0" height="0" aria-hidden="true"></canvas><canvas id="fx" width="0" height="0" aria-hidden="true"></canvas><div id="flowRace" aria-hidden="true"></div><div class="tvtop"><div><b class="liveDot">${demo?'DEMO':'● LIVE'}</b><span class="trackname">${V.no}R　${COURSE[V.course].n}　${COURSE[V.course].state}・${COURSE[V.course].right?"右":"左"}</span></div><strong id="distance"></strong></div>
  <div class="tvbottom"><div><span id="channel"></span><b id="who"></b></div><span id="chrono"></span></div>
  <div class="flags">${V.runs.map((r,i)=>`<div class="marker" hidden id="flag${i}"><span class="pinWrap">${num(i)}<strong>${esc(r.name)}</strong></span></div>`).join('')}</div>
  <div id="pace"></div><div id="rally"></div><div id="count3"></div><div id="incident"></div><div id="trap" role="status" hidden></div><div id="slow"></div><div class="line"><div id="progress"></div></div></div></div>
@@ -3484,7 +3628,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('#tele')?.classList.contains('enlarge'))$('#tele').classList.remove('enlarge');
  else if(e.key==='Escape'&&demo&&!document.fullscreenElement)A.exitdemo();
  if(e.key==='Enter'&&!e.isComposing&&!ui.busy&&e.target.id==='join')A.join();
- if(V?.phase==='race'&&['1','2','3','4'].includes(e.key)&&!failed)A.cam(Number(e.key)-1)
+ if(V?.phase==='race'&&e.target.id!=='chatIn'&&['1','2','3','4'].includes(e.key)&&!failed)A.cam(Number(e.key)-1)
 });
 
 const pilots=[['おまかせ'],...['赤','青','黄','紫','緑','紺','桃'].map((label,i)=>[label+'の勝負服',silks[i]])];
