@@ -1493,7 +1493,7 @@ function prepareField(){
 }
 function setupRace(){
   S.no++;const last=S.no===S.set.races,from=S.set.races-4;S.mult=last&&S.set.dbl?2:1;
-  if(S.no===1){S.w5=null;S.winners={};S.rotation=0}
+  if(S.no===1){S.w5=null;S.winners={}}
   if(from>=1&&S.no===from)S.w5=Array.from({length:5},()=>{const f=makeField();f.win=makeOdds(f.runs,f.course,LEN[f.len].s,1,1500,S.set.chaos).win;return f});
   const f=S.w5&&S.no>=from?S.w5[S.no-from]:makeField();
   S.runs=f.runs;S.course=f.course;S.len=f.len;S.sab=[];
@@ -1904,7 +1904,7 @@ function vLobby(){const n=V.players.length;return`<main class="wrap lobbyPage"><
  <div class="roomFacts"><span>${ruleName()}で勝負</span><span>${raceMode(V.set).name}</span><span>投票 ${votingText(V.set.time)}</span><span>全${V.set.races}レース</span><span>${fieldSize(V.set)}</span><span>${routeList[V.set.route]?routeName(routeList[V.set.route]):"コースおまかせ"} ／ ${goingNames[V.set.wet]||"馬場状態おまかせ"}</span><span>${yen(V.set.coins)}枚</span></div>
  ${!solo?`<p class="lobbyNote">参加者は開始画面で同じ部屋名を入力してください。${url()?'招待URLに部屋名は含まれません。':''}</p>${url()?'<button data-a="copy" id="cp">招待URLをコピー</button>':''}`:''}
  <div class="lobbyList">${memberRows(false)}</div>
- <p class="lobbyNote">馬名と騎手名はペアで出走します。枠が足りない場合は順番に出走します。</p>
+ <p class="lobbyNote">馬名と騎手名はペアで出走します。参加者が出走頭数より多いレースでは、出る馬をランダムで選びます。</p>
  <div class="lobbyButtons">${isHost?`<button class="go" data-a="start" id="st">レース開始</button><button data-a="roster">出走馬管理</button><button data-a="cpu" id="ac">CPUを足す</button>${V.players.some(p=>p.cpu)?'<button data-a="nocpu" id="nc">CPUを減らす</button>':''}`:'<b>ホストが開始するまでお待ちください</b>'}</div>
  ${isHost&&!solo?'<p class="lobbyNote">このタブでゲームを進行中です。離れる前に「部屋管理」でホスト権を譲渡してください。</p>':''}</section>
   ${formatLobby()}</div></main>`}
@@ -3221,7 +3221,7 @@ function takeName(needRoom=true){
 }
 function localRoom(code){
  HOST=solo?'host':'p'+uid();newRoom(code,clean(ui.name),rangeSettings({...ui.set}));
- const host=S.players[0];Object.assign(S,{owner:HOST,banned:[],proof:joinInfo?.proof,table:savedRoster(),rotation:0});
+ const host=S.players[0];Object.assign(S,{owner:HOST,banned:[],proof:joinInfo?.proof,table:savedRoster()});
  host.pid=joinInfo?.pid;registerPlayer(host,ui)
 }
 const roomActions={
@@ -3411,7 +3411,7 @@ function manageRoster(){
  <input name="horse${i}" maxlength="12" placeholder="馬名" aria-label="${i+1}番の馬名" value="${esc(row.horse||'')}">
  <input name="rider${i}" maxlength="10" placeholder="騎手名" aria-label="${i+1}番の騎手名" value="${esc(row.rider||'')}">
  <label><span id="preview${i}">${previewPilot(kind)}</span><select name="kind${i}" data-preview="${i}" aria-label="${i+1}番の勝負服">${pilots.map(([name],j)=>`<option value="${j}" ${j===+kind?'selected':''}>${name}</option>`).join('')}</select></label></div>`}).join('')}</div>
- <div class="regfoot"><small>出走上限内で反映します。参加者の登録が優先です。</small><button type="button" data-a="emptyList">入力をクリア</button><button class="go" type="submit">設定を保存</button></div></form>`;
+ <div class="regfoot"><small>そのレースの頭数までの馬番に反映します。参加者の馬が優先です。</small><button type="button" data-a="emptyList">入力をクリア</button><button class="go" type="submit">設定を保存</button></div></form>`;
  document.body.appendChild(dlg);
  dlg.addEventListener('close',()=>dlg.remove(),{once:true});
  dlg.addEventListener('change',e=>{const i=e.target.dataset.preview;if(i!=null)$('#preview'+i).innerHTML=previewPilot(e.target.value)});
@@ -3454,12 +3454,11 @@ function registerPlayer(p,profile){
 function fieldRoster(){
  const {minH,maxH}=rangeSettings(S.set),base=(S.table||[]).slice(0,maxH);
  const folks=S.players.filter(p=>!p.cpu&&p.horse);
- const low=Math.min(maxH,Math.max(minH,folks.length,base.findLastIndex(x=>x&&(x.horse||x.rider||x.kind))+1));
- const n=low+Math.floor(Math.random()*(maxH-low+1));
+ // 頭数はロビーの設定だけで決める。参加者の馬が入りきらないときは、出走する馬をランダムに選ぶ
+ const n=minH+Math.floor(Math.random()*(maxH-minH+1));
  const table=Array.from({length:n},(_,i)=>({...base[i]}));
- const taken=new Set(),start=(S.rotation||0)%Math.max(1,folks.length);
- const chosen=folks.slice(start).concat(folks.slice(0,start)).slice(0,n);
- if(folks.length>n)S.rotation=(start+n)%folks.length;
+ const taken=new Set(),chosen=folks.slice();
+ while(chosen.length>n)chosen.splice(Math.floor(Math.random()*chosen.length),1);
  for(const p of chosen){
   let i=table.findIndex((x,j)=>!taken.has(j)&&x.horse===p.horse);
   if(i<0)i=table.findIndex((x,j)=>!taken.has(j)&&!x.horse&&!x.rider);
@@ -3628,7 +3627,7 @@ function intro7(){
  <div class="gControls"><div><button data-g="play" id="gPlay">一時停止</button><input type="range" min="0" max="56.9" value="47.5" step=".1" id="gTime" aria-label="練習レースの再生位置"></div>
  <div>${gButton('cam:3','④ 追込',true)}${gButton('cam:0','① 逃げ')}${gButton('cam:-1','全体')}<button data-g="seek:49">残り200m付近</button></div></div></div>
  <div class="gSteps">${steps.map(([id,title,text],j)=>`<section><i>${glyph7(id)}</i><div><small>STEP 0${j+1}</small><h3>${title}</h3><p>${text}</p></div></section>`).join('')}</div></div>
- <details class="gMore"><summary>部屋の設定と4つの勝利条件</summary><p>ホストが出走馬数（3〜18頭）、レース数（1〜99）、投票時間（1〜10分・秒単位）、荒れやすさを設定。出走枠が足りないときは登録馬が順番に登場します。</p>
+ <details class="gMore"><summary>部屋の設定と4つの勝利条件</summary><p>ホストが出走馬数（3〜18頭）、レース数（1〜99）、投票時間（1〜10分・秒単位）、荒れやすさを設定。参加者が出走頭数より多いレースでは、出る馬をランダムで選びます。</p>
  ${Object.values(championships).map(([name,desc])=>`<p><b>${name}</b>　${desc}</p>`).join('')}<p>ホストは詳細設定でコースや最終レースの配当も選べます。部屋管理で参加者の退出、ホスト権の譲渡、部屋の解散ができます。</p><p>同点は同順位です。100枚を下回ると新しい馬券は購入できません。全員が破産し、未決着のWIN5もなければ途中終了します。</p></details>`
 }
 function animateGuide7(now){
