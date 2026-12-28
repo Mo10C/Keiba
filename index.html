@@ -777,6 +777,11 @@ header .lobbyGuide{background:#fff;color:#082451;border-color:#fff}header .lobby
 @media(max-height:510px) and (orientation:landscape){.tv .screen{height:63svh}.tv #live{margin:4px 0}#call6{min-height:32px;padding:3px}#callText{font-size:14px}.tvcontrol{padding:5px}}
 .f6more{margin-bottom:18px}.f6more .fk-route,.f6more .fk-rule{grid-column:span 2}
 .scoreboard i{font-style:normal}.okTag{font-style:normal;font-size:11px;font-weight:900;background:#ffdc35;color:#0b2041;border-radius:99px;padding:1px 8px;margin-left:4px}
+header .startNow{background:#ffdc35;color:#0b2041;border:2px solid #fff;display:grid;justify-items:center;align-content:center;line-height:1.2;padding:4px 20px;min-height:42px;box-shadow:0 0 0 3px #ffdc3555}
+header .startNow:hover{background:#ffe978}header .startNow b{font-size:16px}header .startNow small{font-size:11px;font-weight:700}
+header .startNow.ask,header .startNow.ask:hover{transition:none;background:#f0384f;color:#fff;box-shadow:0 0 0 3px #f0384f66}
+@media(max-width:760px){header .wrap .startNow{flex:1 1 100%;order:9;display:flex;justify-content:center;align-items:center;gap:10px;min-height:42px}}
+@media(max-height:560px){header .wrap .startNow{flex:0 1 auto;order:0;display:flex;gap:7px;align-items:center;min-height:28px;padding:2px 10px}header .startNow b{font-size:12px}}
 /* 結果画面。PCでは1画面に収め、入りきらない分だけ枠の中で動かす */
 .rTop{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.rTop .verdict{flex:1 1 320px}.rTop>button{flex:0 1 230px;min-height:44px}
 .rGrid{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}.rGrid .pod{width:100%;margin-bottom:0}
@@ -1873,7 +1878,7 @@ function onView(v){
   else if(v.phase==='race')return;
   else if(v.phase==='final'&&JSON.stringify(old.players)===JSON.stringify(v.players))return;
   // ほかの人の操作では、名簿と順位だけ書き換える（自分の操作中の画面を崩さない）
-  else if((v.phase==='bet'||v.phase==='result')&&JSON.stringify(old.me)===JSON.stringify(v.me)){if($('#ppl'))$('#ppl').innerHTML=people();if($('#rk'))$('#rk').innerHTML=rankList(true);return}
+  else if((v.phase==='bet'||v.phase==='result')&&JSON.stringify(old.me)===JSON.stringify(v.me)){if($('#ppl'))$('#ppl').innerHTML=people();syncStart();if($('#rk'))$('#rk').innerHTML=rankList(true);return}
   render();
 }
 const championships={
@@ -1968,7 +1973,12 @@ function selHtml(b){const ch=b.ty==='waku'?fnum:b.ty==='win5'?null:x=>num(x),J=(
 const tkt=(b,x='')=>`<div class="tk ${b.pay>0?'hit':''}"><b>${BT[b.ty].n}</b>${selHtml(b)}<span>${b.n>1?`${b.n}点 × ${yen(b.amt)}枚 = ${yen(b.cost)}枚`:yen(b.amt)+'枚'}</span>${x}</div>`;
 const people=()=>V.players.map(p=>`<span class="${p.on?'':'off'} ${p.ready?'rdy':''}">${esc(p.name)}${p.ready?' OK':p.coins<CFG.MIN&&V.no?' 破産':''}</span>`).join('');
 const bookIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>';
-function head(){const m=V.me;return`<header><div class="wrap"><h1>DERBY PANIC!</h1>${V.no?`<b>第${V.no}レース / 全${V.set.races}</b>`:''}<span class="coin">${yen(m.coins)}枚</span>${V.phase==='lobby'?'<button class="lobbyGuide" id="lobbyGuide" data-a="guide7">'+bookIcon+'遊び方</button>':''}${isHost&&!solo?'<button class="roomTools" data-a="management">部屋管理</button>':''}<button data-a="mute" id="mute">音 ${mute?'オフ':'オン'}</button></div>${walletMobile()}</header>`}
+/* 発走ボタン（部屋主だけ）。まだ選んでいる人がいるときは、2回押しで発走する */
+let startAsk=0;
+const stillBetting=()=>V.players.filter(p=>p.id!==V.me.id&&p.on&&!p.ready&&p.coins>=CFG.MIN).length;
+const startLabel=()=>{const w=stillBetting();return startAsk>Date.now()&&w?`<b>もう一度押すと発走</b><small>あと${w}人が投票中</small>`:`<b>締め切って発走</b><small>${w?'あと'+w+'人が投票中':'ほかの人は準備OK'}</small>`};
+function syncStart(){const b=$('#cl');if(b){b.innerHTML=startLabel();b.classList.toggle('ask',startAsk>Date.now()&&stillBetting()>0)}}
+function head(){const m=V.me;return`<header><div class="wrap"><h1>DERBY PANIC!</h1>${V.no?`<b>第${V.no}レース / 全${V.set.races}</b>`:''}<span class="coin">${yen(m.coins)}枚</span>${V.phase==='lobby'?'<button class="lobbyGuide" id="lobbyGuide" data-a="guide7">'+bookIcon+'遊び方</button>':''}${isHost&&!solo?'<button class="roomTools" data-a="management">部屋管理</button>':''}<button data-a="mute" id="mute">音 ${mute?'オフ':'オン'}</button>${isHost&&V.phase==='bet'?`<button id="cl" class="startNow" data-a="close">${startLabel()}</button>`:''}</div>${walletMobile()}</header>`}
 const url=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
 /* 部屋名入りの招待URL。部屋名は # のうしろに入れるので、サーバーには送られない */
 const roomUrl=()=>url()&&ui.join?url()+'#room='+encodeURIComponent(ui.join).replace(/[!'()*.~_-]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):url();
@@ -2186,7 +2196,7 @@ function statSheet(){
   <span class="bandStat ${a.band===0?'fitGood':''}"><span>${LEN[bandOf(r)].n}</span><i>${['短','マ','中','長'][bandOf(r)]}</i></span>
   <span class="favRank f${a.pop}">${a.pop}</span><b class="winStat f${a.pop}">${a.win}</b><span>${w?tier>=0?'✓':'＋':a.place||'—'}</span></button>`
  }).join('')}</div></div>
- <div class="statFoot"><small>★ 自馬　<b>緑は今回の適性に一致</b>　列名で並べ替え</small><div id="ppl" class="ppl">${people()}</div>${isHost?'<button id="cl" data-a="close">締切・発走</button>':''}</div>
+ <div class="statFoot"><small>★ 自馬　<b>緑は今回の適性に一致</b>　列名で並べ替え</small><div id="ppl" class="ppl">${people()}</div></div>
  `
 }
 function fitSheet(){
@@ -2444,8 +2454,7 @@ function vBet(){
  ${m.tip?`<div class="insider"><b>耳より情報</b><span>${m.tip.i+1}番 ${esc(V.runs[m.tip.i].name)} は調子が${m.tip.good?'良い':'悪い'}らしい</span><small>信頼度 ${CFG.TIP*100}%</small></div>`:''}${vCard()}
  <div class="listhead marketTitle">${buySwitch()}<span class="pickLabel">${B.n}　${mk.on?'オッズ一覧':m.ready?'投票確定済み':k>1&&k<4&&ui.mode==='normal'?(next<k?next+1+(B.o?'着':ui.ty==='waku'?'枠目':'頭目')+'を選択':'選択完了'):multi?colN[ui.col]+'を選択':betDesc(ui.ty,V.runs.length)}</span><small>${mk.on?'買い目をクリックで複数選択':'単勝オッズ順の人気を表示'}</small></div>
  ${mk.on?oddsBoard():ui.ty==='win5'?vW5():`<div class="runs">${V.runs.map((R,i)=>bettingHorse(R,i,n,popular.indexOf(i)+1,bar)).join('')}</div>`}
- <div id="ppl" class="ppl">${people()}</div>
- ${isHost?'<p style="margin-top:12px"><button data-a="close" id="cl">すぐ締め切って発走</button></p>':''}`}
+ <div id="ppl" class="ppl">${people()}</div>`}
  </section><button class="mobonly railtab" data-a="tray">馬券購入 <b>${m.ready?'確定済':pt+'点'}</b></button></main>`
 }
 const w5live=b=>{const f=V.set.races-4;return b.cols.every((c,i)=>V.winners[f+i]===undefined||c.includes(V.winners[f+i]))};
@@ -3654,7 +3663,7 @@ const A={
   ...roomActions,
   async copy(kind){const link=kind==='room'?roomUrl():url();try{await navigator.clipboard.writeText(link);toast(kind==='room'?'部屋名入りURLをコピーしました':'URLをコピーしました。部屋名は別に伝えてください')}catch(e){prompt(kind==='room'?'部屋名入りURL':'URL（部屋名は別に伝えてください）',link)}},
   start(){prepareField()},cpu(){addCpu()},nocpu(){const i=S.players.findLastIndex(p=>p.cpu);if(i>=0)S.players.splice(i,1);push()},
-  close(){if(S.phase==='bet')startRace()},next(){if(S.phase==='result')next()},again(){again()},
+  close(){if(!isHost||S.phase!=='bet')return;if(stillBetting()&&startAsk<Date.now()){startAsk=Date.now()+4000;syncStart();setTimeout(syncStart,4050);return}startAsk=0;startRace()},next(){if(S.phase==='result')next()},again(){again()},
   pick(i){i=+i;if(V.me.ready||ui.ty==='win5')return;const n=V.runs.length,w=ui.ty==='waku',k=BT[ui.ty].k,C=ui.cols;if(w)i=frameOf(i,n);
     const tog=j=>{C[j]=C[j].includes(i)?C[j].filter(x=>x!==i):[...C[j],i]};
     if(k===1||ui.mode==='box')tog(0);
