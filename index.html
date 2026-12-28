@@ -1216,8 +1216,19 @@ const CFG={
   MIN:100,      // 1点の最低の賭け金
   MAXBET:30     // 1レースで買える口数
 };
-const NAME_A=['ネムタイ','ギリギリ','マケナイ','サイゴノ','ヒルヤスミ','ナゾノ','ツヨソウナ','ハラペコ','ウッカリ','モチモチ','ドタバタ','キラキラ','ムテキノ','ナントカ','イキナリ','オツカレ','フワフワ','ゼンリョク','ホンキノ','コッソリ','ジゴクノ','タブンカツ','ツキヨノ','ニドネノ','カイソク','シズカナ','オコリンボ','ヌルヌル','ピカピカ','シンヤノ'];
-const NAME_B=['ダイフク','ロケット','トースター','オニギリ','サンダー','プリン','ブチョウ','カミナリ','タンバリン','コンニャク','エクスプレス','ドラゴン','オバケ','モンブラン','ゲンコツ','ハリケーン','マシュマロ','センムトリ','ジェット','ナスビ','キング','ヨウカン','ダンボール','ギョウザ','スリッパ','クイーン','ミサイル','カボチャ','タイフーン','ザブトン'];
+/* ランダムで使う馬名（ここに足せば増える。12文字まで） */
+const horseNames=[
+ 'ライシュウカラヤル','ムダナカイギ','カイシャイクノヤダ','ザンギョウハツライ','ゲツヨウノユウウツ',
+ 'パスワードワスレタ','ティッシュキレテル','ウケツケオワッタ','サイフオトシタカモ','キョウハムリデス',
+ 'ニンニクヤサイマシ','ヨナカノカップメン','カエダマカタメデ','オカワリムリョウ','ナマチュウフタツ',
+ 'ハンガクシールマチ','シメノラーメン','イッパイダケノム','カロリーゼロダシ','デザートハベツバラ',
+ 'イマニゲテルウマ','ソノウマジャナイ','サンバンガハズレ','ヒトツメノコーナー','ホンメイハコレ',
+ 'ゴールハマダカ','ダイジケンデス','シャチョウノショサ','シシャモシシャカイ','ゴボウヌキノゴボウ',
+ 'オレガシュヤクダ','マケルキガシナイ','ゼッコウチョウダヨ','ドヤガオデゴール','イットウショウデス',
+ 'カテバヨカロウ','ワンチャンアルカモ','タナボタマンカイ','ツギハホンキダス','タマタマカッタ',
+ 'ニンジンハキライ','ジブンデハシレヨ','ノラナイデクダサイ','タダノシバフズキ','ヤサシイオバチャン',
+ 'サイソクノサンポ','ナゾノダンボール','タダノヤギデス','ジミダケドハヤイ','ココニハイナイ',
+];
 // 平地コースの設定。JRA コース紹介の A コース・ダートの距離を使用。
 // https://www.jra.go.jp/facilities/race/{tokyo,nakayama,kyoto}/course/
 const LEN=[{n:'短距離',s:-1},{n:'マイル',s:-.4},{n:'中距離',s:.35},{n:'長距離',s:1}];
@@ -1290,7 +1301,8 @@ const complexions=['#ffcca0','#e9a574','#ba784e','#fbc099','#995739'];
 const silks=['#ed344b','#128bda','#ffbc2e','#7547cc','#159b72','#193e86','#e74e95'];
 function makeRunner(sd){
  const r=rng(sd),st=()=>Math.round(30+r()*70),hue=Math.floor(r()*360);
- return{seed:sd,name:pick(r,NAME_A)+pick(r,NAME_B),spd:st(),sta:st(),gut:st(),style:Math.floor(r()*4),fav:Math.floor(r()*2),band:Math.floor(r()*4),ride:st(),
+ const name=pick(r,horseNames);r(); // 2回目は前の版と能力の抽選をそろえるため
+ return{seed:sd,name,spd:st(),sta:st(),gut:st(),style:Math.floor(r()*4),fav:Math.floor(r()*2),band:Math.floor(r()*4),ride:st(),
   look:{c:pick(r,silks),a:pick(r,['#fff7ed','#ffe248','#123163']),tone:pick(r,complexions),hair:pick(r,['#30202c','#64382c','#261e25','#ac652b']),coat:pick(r,['#aa5134','#442f3f','#f5dfae','#ecebf1','#ca8041']),pattern:hue%3}};
 }
 // 2D fallback and stable preview
@@ -3359,7 +3371,19 @@ document.addEventListener('keydown',e=>{
 });
 
 const pilots=[['おまかせ'],...['赤','青','黄','紫','緑','紺','桃'].map((label,i)=>[label+'の勝負服',silks[i]])];
-const jockeyNames=['ルナ','カナタ','ツバサ','アカリ','ユウ','レイ','アオイ','モモ','ライム','レオン','ココ','シオン','ミント','ボタン','ハル','カイ','タマ','ソラ','ベル','リン'];
+/* ランダムで使う騎手名（ここに足せば増える。10文字まで） */
+const jockeyNames=[
+ '酒 豊','横山 海苔弘','縦山 武史','斜山 和生','川田 生姜',
+ '戸崎 携帯','福永 有給','坂井 留守番','松屋 公平','岩田 安売',
+ '岩田 味醂','池添 謙虚','田辺 昼寝','菅原 明後日','三浦 光線',
+ '浜中 俊足','幸 薄明','和田 竜田揚','菱形 裕二','鮫島 カツ丼',
+ '団子 大盛','単体 祐次','ツムラ 漢方','丸山 現金','田口 簡単',
+ '今村 正座','藤田 七個','小沢 大豆','松若 プーマ','佐々木 大好き',
+ '大野 択一','南村 友一','北村 工事','斎藤 中古','芝田 善臣',
+ '内田 博物館','荻野 極上','古川 吉牛','吉田 裕福','吉田 早起き',
+ '江田 照れ男','海老名 正義','C.ツメール','M.ネムーロ','C.タムーロ',
+ 'D.レーズン','J.モレソウ','R.ムーチョ','O.ペリカン','L.ベットーリ',
+];
 const savedRoster=()=>store.get('gd_roster3')||[];
 function customize(R,i,table){
  const data=table?.[i]||{},j=pilots[data.kind];
@@ -3422,7 +3446,8 @@ function registerPlayer(p,profile){
  const horses=new Set(S.players.map(x=>x.horse)),riders=new Set(S.players.map(x=>x.rider));
  const options=jockeyNames.filter(x=>!riders.has(x));
  p.custom=!!(horse||rider);
- p.horse=horse||makeRunner(seed()).name;
+ const spare=horseNames.filter(x=>!horses.has(x));
+ p.horse=horse||pick(Math.random,spare.length?spare:horseNames);
  for(let i=2;horses.has(p.horse);i++)p.horse=(horse||p.horse).slice(0,10)+i;
  p.rider=rider||pick(Math.random,options.length?options:jockeyNames)
 }
@@ -3454,7 +3479,7 @@ function buildRoster(count=0,random=seed,table=savedRoster()){
  for(let i=0;i<n;i++){
   let R;
   do{R=customize(makeRunner(random()),i,table)}while(!table[i]?.horse&&used.has(R.name));
-  if(!table[i]?.rider&&riders.has(R.jockey))R.jockey=jockeyNames.find(name=>!riders.has(name))||R.jockey;
+  if(!table[i]?.rider&&riders.has(R.jockey)){const free=jockeyNames.filter(name=>!riders.has(name));if(free.length)R.jockey=free[R.seed%free.length]}
   riders.add(R.jockey);used.add(R.name);runs.push(R)
  }
  return runs
