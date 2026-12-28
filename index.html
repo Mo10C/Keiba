@@ -1695,10 +1695,12 @@ function hostConn(c){
 }
 const script=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.append(s)});
 async function loadPeer(){if(window.Peer)return;for(const u of['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'])try{await script(u);if(window.Peer)return}catch(e){}throw new Error('通信機能を読み込めません。インターネット接続を確認してください')}
+/* 端末どうしを直接つなぐための中継サーバー。STUNで道を探し、だめならTURNを経由する */
+const NET={config:{sdpSemantics:'unified-plan',iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
 async function roomPeer(code,tries=0){
  await loadPeer();
  return new Promise((ok,ng)=>{
-  const p=new Peer(CFG.PREFIX+code);let done=false;
+  const p=new Peer(CFG.PREFIX+code,NET);let done=false;
   const finish=e=>{
    if(done)return;done=true;clearTimeout(to);
    if(!e){ok(p);return}
@@ -1727,7 +1729,7 @@ async function openClient(){
  const epoch=++netEpoch;
  clearTimeout(retry);clearInterval(cPing);peer?.destroy();peer=link=null;
  await loadPeer();if(epoch!==netEpoch||!joinInfo)return;
- const p=peer=new Peer();let dead=false;
+ const p=peer=new Peer(NET);let dead=false,step='server',conn=null;
  const fail=msg=>{
   if(dead||epoch!==netEpoch)return;dead=true;clearTimeout(to);if(transfer){transfer=null;$('#handoff')?.remove()}clearInterval(cPing);link=null;oddsError();
   if(!V){stopNetwork();ui.busy=false;ui.msg=msg||'部屋に接続できませんでした。部屋名を確認してください。';render();return}
@@ -1736,12 +1738,14 @@ async function openClient(){
   if(Date.now()-joinInfo.lost>45000){leaveRoom('部屋に再接続できませんでした。');return}
   toast('部屋に再接続しています…');retry=setTimeout(()=>openClient().catch(()=>leaveRoom('接続が切れました')),1500)
  };
- const to=setTimeout(()=>fail('接続できません。部屋名を確認してください。'),12000);
+ // どこで止まったかを伝える（A:案内サーバー B:部屋主の応答なし C:直接通信の失敗 D:データ待ち）
+ const why=()=>step==='server'?'接続サーバーにつながりません。通信環境を確認してください。（A）':step==='data'?'部屋にはつながりましたが、データが届きません。もう一度お試しください。（D）':conn?.peerConnection?.remoteDescription?'部屋は見つかりましたが、今の回線どうしでは直接つながりませんでした。Wi-Fiとモバイル回線を切り替えて、もう一度お試しください。（C）':'部屋主の画面から応答がありません。部屋主がページを開いたままか確認してください。（B）';
+ const to=setTimeout(()=>fail(why()),20000);
  p.on('open',()=>{
   if(dead||epoch!==netEpoch)return;
-  const c=p.connect(CFG.PREFIX+joinInfo.code,{reliable:true});
+  step='room';const c=conn=p.connect(CFG.PREFIX+joinInfo.code,{reliable:true});
   c.on('open',()=>{
-   if(epoch!==netEpoch||dead)return;link=c;lastMsg=Date.now();c.send(JSON.stringify({...joinInfo,t:'join'}));
+   if(epoch!==netEpoch||dead)return;step='data';link=c;lastMsg=Date.now();c.send(JSON.stringify({...joinInfo,t:'join'}));
    cPing=setInterval(()=>{if(c.open)c.send('{"t":"ping"}');else fail('')},3000)
   });
   c.on('data',d=>{
@@ -3333,6 +3337,10 @@ function reportRace(data){
 }
 document.addEventListener('pointerdown',primeSound,{passive:true});
 document.addEventListener('keydown',primeSound);
+/* 部屋主がほかのアプリから戻ったとき、招待の受付をすぐに再開する */
+function reopenDoor(){if(isHost&&!solo&&!transfer&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}
+addEventListener('online',reopenDoor);addEventListener('pageshow',reopenDoor);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reopenDoor()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic();hush()}else if(V?.phase==='race')playCall()});
 window.addEventListener('pagehide',()=>{stopMusic();hush()});
 if(speechSupported()){
