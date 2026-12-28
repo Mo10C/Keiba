@@ -1531,12 +1531,14 @@ function placeBet(p,m){
   b.serial=S.ticketSerial=(S.ticketSerial||0)+1;L.push(b);p.coins-=b.cost;return'';
 }
 function buyCard(p,k){
+  if(S.set.rule==='none')return'この部屋ではカードを使いません';
   if(S.phase!=='result'||S.no>=S.set.races)return'カードはレースの合間に買えます';
   if(!Object.hasOwn(CARD,k))return'そのカードはありません';if(p.card)return'持てるカードは1枚までです';
   if(S.set.rule==='game'&&p.used)return'このゲームではもう使いました';
   const c=price(k);if(c>p.coins)return'コインが足りません';p.coins-=c;p.card=k;return'';
 }
 function useCard(p,i){
+  if(S.set.rule==='none')return'この部屋ではカードを使いません';
   if(S.phase!=='bet'||p.ready&&!p.cpu)return'いまは使えません';if(!p.card)return'カードを持っていません';if(!mayUse(p))return'もう使えません';
   const t=CARD[p.card].aim;if(t&&!(Number.isInteger(i)&&i>=0&&i<S.runs.length))return'相手を選んでください';
   if(p.card==='gold')p.gold=true;S.sab.push({by:p.name,k:p.card,i:t?i:null});p.card=null;p.used++;return'';
@@ -1833,7 +1835,7 @@ function formatLobby(){
  '<p class="f6tip">'+(s.minH===s.maxH?'全レース '+s.minH+'頭固定':'最少と最多を同じにすると頭数を固定できます。')+(s.minH<8?'<br>7頭以下は複勝が2着まで。4頭以下は複勝・応援、3頭はワイド・3連複も発売されません。':'')+'</p>'+
  intensity7(s)+'<h3>1位の条件</h3><div class="f6choices">'+Object.entries(championships).map(([key,[label,desc]],i)=>'<button '+(isHost?'data-a="goal:'+key+'"':'disabled')+' aria-pressed="'+(key===chosen)+'"><b><i>'+(key===chosen?'✓':'')+'</i>'+label+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
  '<p class="f6tip">同点の場合は同順位です。'+(s.races>=5?'WIN5は最終レースで精算します。':'5レース以上でWIN5が登場します。')+'</p>'+
- '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ カードは1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
+ '<div class="f6extra"><div><b>レース詳細</b><span>'+yen(s.coins)+'枚で開始</span><span>最終配当 '+(s.dbl?'2倍':'通常')+' ／ '+(s.rule==='none'?'カードなし':'カードは1'+(s.rule==='race'?'レース':'ゲーム')+'に1枚')+'</span></div>'+(isHost?'<button data-a="lobbySettings">詳細設定</button>':'')+'</div></section>'
 }
 function saveRoomSettings(next){
  if(!isHost||S?.phase!=='lobby'||transfer||$('#forming'))return;
@@ -1898,7 +1900,7 @@ function vTop(){
  </div></div>
  <div class="homeLinks7"><button class="help7" data-a="guide7" ${dis}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>遊び方</button><button class="demo" data-a="demo" ${dis}>${icon('camera',19)} デモレースを見る</button></div>
  <dialog id="settings"><button class="cross" data-a="cancel" aria-label="閉じる">${icon('x')}</button><h2>主催時の初期設定</h2><p class="lobbyNote">ロビーでゲーム設定と1位の条件を変更できます。</p>
- <div class="optiongrid"><label>レース数（1〜99）<input id="s1" type="number" inputmode="numeric" min="1" max="99" value="${ui.set.races}" data-set="races"></label>${opt('sChaos','レースの荒れやすさ','chaos',volatility.map((m,j)=>[j,m.name]))}${timePicker7(ui.set,'homeVote')}${opt('s3','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}${opt('s4','最終レース','dbl',[['true','配当2倍'],['false','通常']])}${opt('s5','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}${courseSettings(ui.set)}${rangeInputs(ui.set)}</div>
+ <div class="optiongrid"><label>レース数（1〜99）<input id="s1" type="number" inputmode="numeric" min="1" max="99" value="${ui.set.races}" data-set="races"></label>${opt('sChaos','レースの荒れやすさ','chaos',volatility.map((m,j)=>[j,m.name]))}${timePicker7(ui.set,'homeVote')}${opt('s3','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}${opt('s4','最終レース','dbl',[['true','配当2倍'],['false','通常']])}${opt('s5','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚'],['none','カードなし']])}${courseSettings(ui.set)}${rangeInputs(ui.set)}</div>
  <button data-a="cancel" class="go">決定</button></dialog>
 </main>`
 }
@@ -2328,7 +2330,7 @@ function raceBets(){
  }).join('')}</section>`
 }
 function vRace(){return `<main class="wrap racewrap">${television()}${demo?'':raceBets()}</main>`}
-function vShop(){const m=V.me,rule=V.set.rule==='race'?'1レース':'1ゲーム';if(V.no>=V.set.races||V.allBroke)return'';
+function vShop(){const m=V.me,rule=V.set.rule==='race'?'1レース':'1ゲーム';if(V.set.rule==='none'||V.no>=V.set.races||V.allBroke)return'';
   const no=m.card?`「${CARD[m.card].n}」を持っています。次のレース以降の投票時間に使えます。`:V.set.rule==='game'&&m.used?'このゲームではもう使いました。':'';
   return`<section class="panel" style="margin-top:16px"><h3>カードの店</h3><p class="mut">持てるのは1枚、使えるのは${rule}に1枚。だれが何を買ったかは、使うまで秘密です。</p>${no?`<p style="margin-top:8px"><b>${no}</b></p>`:`<div class="shop">${Object.entries(CARD).map(([k,c])=>{const p=price(k);return`<button data-a="shop:${k}" id="sh${k}" ${p>m.coins?'disabled':''}><span>${c.n}</span><small>${c.d}</small><span class="p">${yen(p)}枚で買う</span></button>`}).join('')}</div>`}</section>`}
 function vResult(){
@@ -3392,7 +3394,7 @@ const roomActions={
    ${courseSettings(pending)}${rangeInputs(pending)}
    ${option('lcoins','最初のコイン','coins',[5000,10000,30000].map(x=>[x,yen(x)+'枚']))}
    ${option('ldbl','最終レース','dbl',[['true','配当2倍'],['false','通常']])}
-   ${option('lrule','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚']])}</div>
+   ${option('lrule','カードの使用','rule',[['game','1ゲームに1枚'],['race','1レースに1枚'],['none','カードなし']])}</div>
    <div class="row" style="margin-top:18px"><button class="go" style="flex:1">設定を反映</button><button data-a="cancel">戻る</button></div>`;
   d.onclose=()=>d.remove();d.onchange=e=>{const k=e.target.dataset.set,v=e.target.value;if(!k)return;
    if(k==='minH'||k==='maxH')updateRange(e.target,pending);else pending[k]=k==='rule'?v:k==='dbl'?v==='true':+v
@@ -3888,7 +3890,7 @@ function events7(){
  <div class="gbPanel"><h3>ランダムイベント</h3><p>通常なら1頭ごとに33％で1回発生。発生した場合の内訳は下の通りです。秒数はレース計算上の目安です。レース中は、土煙が加速、「ガーン！」が失速の合図です。</p>
  <div class="gOddsbar"><b>追い風・覚醒　50％</b><b>失速　50％</b></div>
  ${events.map(a=>item(...a)).join('')}</div>
- <div class="gbPanel"><h3>カードは2種類</h3><p>レース結果画面の「カードの店」で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まります。ワープ穴が発動すると、カメラと実況がその馬に切り替わります。</p>
+ <div class="gbPanel"><h3>カードは2種類</h3><p>レース結果画面の「カードの店」で購入し、次のレース以降の投票中に使用。持てるのは1枚で、使用回数はロビーの設定で決まり、「カードなし」にもできます。ワープ穴が発動すると、カメラと実況がその馬に切り替わります。</p>
  ${Object.keys(CARD).map(k=>item(k,CARD[k].n,CARD[k].d.replaceAll('体','頭')+'。',yen(CARD[k].c)+'枚')).join('')}
  <p><b>ワープ穴の例</b>　1番人気に使うと、勝率は約28％から約3％まで下がります。</p><p><b>ゴールデン馬券の例</b>　単勝5.2倍を1,000枚当てると、5,200枚が10,400枚に。最終レースの配当2倍とも重なります。買う前でも買った後でも使えます。</p></div></div>
  <div class="gNote"><b>耳より情報の信頼度は80％。</b> 調子は絶不調・不調・普通・好調・絶好調の5段階。「調子が良い」「悪い」のヒントが各プレイヤーに届きます。誰の情報も必ず当たるとは限りません。</div>`
